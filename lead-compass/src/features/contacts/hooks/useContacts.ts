@@ -16,6 +16,16 @@ export function useContacts(filters?: Record<string, unknown>) {
   });
 }
 
+export function useContactsPage(page: number) {
+  const params = { page, limit: 5 };
+  return useQuery({
+    queryKey: contactsKeys.list(params),
+    queryFn: () => contactsApi.listPage(params),
+    placeholderData: (previous) => previous,
+    ...cache,
+  });
+}
+
 export function useContactById(id: string) {
   return useQuery({
     queryKey: contactsKeys.detail(id),

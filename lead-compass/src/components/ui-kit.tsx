@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { PaginationMeta } from "@/lib/pagination";
 
 export function PageHeader({
   title,
@@ -60,6 +63,29 @@ export function TableSkeleton({ rows = 8, cols = 5 }: { rows?: number; cols?: nu
         </div>
       ))}
     </div>
+  );
+}
+
+export function ListPagination({ meta, onPageChange }: { meta: PaginationMeta; onPageChange: (page: number) => void }) {
+  if (meta.totalPages <= 1) return null;
+  const firstItem = (meta.page - 1) * meta.limit + 1;
+  const lastItem = Math.min(meta.page * meta.limit, meta.total);
+
+  return (
+    <nav className="flex flex-wrap items-center justify-between gap-3 border-t px-3 py-3" aria-label="List pagination">
+      <p className="text-sm text-muted-foreground">
+        Showing {firstItem}–{lastItem} of {meta.total}
+      </p>
+      <div className="flex items-center gap-2">
+        <Button variant="outline" size="sm" onClick={() => onPageChange(meta.page - 1)} disabled={!meta.hasPrevPage}>
+          <ChevronLeft className="mr-1 h-4 w-4" /> Previous
+        </Button>
+        <span className="min-w-20 text-center text-sm text-muted-foreground">Page {meta.page} of {meta.totalPages}</span>
+        <Button variant="outline" size="sm" onClick={() => onPageChange(meta.page + 1)} disabled={!meta.hasNextPage}>
+          Next <ChevronRight className="ml-1 h-4 w-4" />
+        </Button>
+      </div>
+    </nav>
   );
 }
 

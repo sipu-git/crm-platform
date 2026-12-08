@@ -1,4 +1,5 @@
 import { api } from "@/api/client";
+import { parsePaginatedResponse, type PaginatedResponse, type PaginationParams } from "@/lib/pagination";
 import { CreateInvoiceInput, Invoice, ListInvoicesQuery, UpdateInvoiceInput } from "../types/invoices.type";
 import { CreateInvoiceItemInput, InvoiceItem, UpdateInvoiceItemInput } from "../types/items.types";
 
@@ -18,6 +19,11 @@ export const invoiceApi = {
     ),
 
   listOwn: () => unwrap(api.get<Envelope<Invoice[]>>(`${BASE}/invoice/view-own-invoice`)),
+
+  listPage: async (params: PaginationParams, own = false): Promise<PaginatedResponse<Invoice>> => {
+    const path = own ? `${BASE}/invoice/view-own-invoice` : `${BASE}/invoice`;
+    return parsePaginatedResponse((await api.get<unknown>(path, { params })).data);
+  },
 
   getById: (id: string) =>
     unwrap(api.get<Envelope<Invoice>>(`${BASE}/invoice/${id}`)),

@@ -47,5 +47,5 @@ export function KanbanSkeleton() {
 }
 
 export function DealsTableSkeleton() {
-  return <TableSkeleton rows={4} cols={5} />;
+  return <TableSkeleton rows={5} cols={5} />;
 }

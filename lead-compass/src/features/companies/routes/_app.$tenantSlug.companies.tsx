@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import { Building2, Globe, Plus, Search } from "lucide-react";
-import { useCompanies } from "@/features/companies/hooks/useCompanies";
-import { PageHeader, EmptyState, TableSkeleton } from "@/components/ui-kit";
+import { useCompaniesPage } from "@/features/companies/hooks/useCompanies";
+import { PageHeader, EmptyState, TableSkeleton, ListPagination } from "@/components/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, } from "@/components/ui/select";
 import { useNavigate, useParams } from "react-router-dom";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { getClientPage, PAGE_SIZE } from "@/lib/pagination";
 
 const statusVariant: Record<string, string> = {
   ACTIVE: "bg-green-100 text-green-700 border-green-200",
@@ -16,9 +17,15 @@ const statusVariant: Record<string, string> = {
 };
 
 export default function CompaniesPage() {
-  const { data: companies = [], isLoading: loading, isError } = useCompanies();
   const [query, setQuery] = useState("");
   const [industry, setIndustry] = useState("all");
+  const [page, setPage] = useState(1);
+  const { data: companyResponse, isLoading: loading, isError } = useCompaniesPage({
+    page,
+    search: query.trim() || undefined,
+    industry: industry === "all" ? undefined : industry,
+  });
+  const companies = companyResponse?.data ?? [];
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -60,12 +67,12 @@ export default function CompaniesPage() {
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => { setQuery(event.target.value); setPage(1); }}
               placeholder="Search company, industry, or location"
               className="h-9 pl-9 bg-card"
             />
           </div>
-          <Select value={industry} onValueChange={setIndustry}>
+          <Select value={industry} onValueChange={(value) => { setIndustry(value); setPage(1); }}>
             <SelectTrigger className="h-9 bg-card w-44">
               <SelectValue placeholder="All industries" />
             </SelectTrigger>
@@ -80,7 +87,7 @@ export default function CompaniesPage() {
           </Select>
         </div>
 
-        {loading && !companies.length && <TableSkeleton />}
+        {loading && !companies.length && <TableSkeleton rows={PAGE_SIZE} cols={7} />}
 
         {!loading && !filtered.length && (
           <EmptyState
@@ -187,6 +194,12 @@ export default function CompaniesPage() {
             </div>
 
           </div>
+        )}
+        {!loading && filtered.length > 0 && (
+          <ListPagination
+            meta={companyResponse?.meta ?? getClientPage(filtered, page, PAGE_SIZE).meta}
+            onPageChange={setPage}
+          />
         )}
       </div>
       {/* <CompanyWizardDialog open={createOpen} onOpenChange={setCreateOpen} /> */}

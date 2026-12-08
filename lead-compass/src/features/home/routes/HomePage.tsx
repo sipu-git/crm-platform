@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, Users } from "lucide-react";
+import { FileText } from "lucide-react";
 import type { Deal } from "@/features/deals/deal.types";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUsers";
 import { usePermission } from "@/features/auth/hooks/use-permission";
@@ -33,12 +33,6 @@ const RecentActivitySection = lazy(
 const EMPTY_DEALS: Deal[] = [];
 const EMPTY_INVOICES: Invoice[] = [];
 
-const AddLeadDialog = lazy(() =>
-  import("@/features/leads/components/AddLeadDialog").then((module) => ({
-    default: module.AddLeadDialog,
-  })),
-);
-
 const InvoiceCreateDialog = lazy(() =>
   import("@/features/invoices/components/InvoiceCreateDialog").then((module) => ({
     default: module.InvoiceCreateDialog,
@@ -51,12 +45,12 @@ function HomePage() {
   const currentUser = useCurrentUser();
   const activeRole = normalizeRole(currentUser.user?.role);
   const { canSeeModule } = usePermission();
-  const [isLeadDialogOpen, setLeadDialogOpen] = useState(false);
   const [isInvoiceDialogOpen, setInvoiceDialogOpen] = useState(false);
   const [isHomeWidgetsNearViewport, setHomeWidgetsNearViewport] = useState(false);
   const onHomeWidgetsVisible = useCallback(() => setHomeWidgetsNearViewport(true), []);
 
   const canSeeLeads = canSeeModule("leads");
+  const canSeeEnquiries = canSeeModule("enquires");
   const canSeeDeals = canSeeModule("deals");
   const canSeeInvoices = canSeeModule("invoices");
   const canSeeActivities = canSeeModule("activities");
@@ -140,7 +134,6 @@ function HomePage() {
     queryClient.invalidateQueries({ queryKey: ["communications", "gmail-inbox"] });
   }, [queryClient]);
 
-  const openLeadDialog = useCallback(() => setLeadDialogOpen(true), []);
   const openInvoiceDialog = useCallback(() => setInvoiceDialogOpen(true), []);
   const handleConnectGmail = useCallback(async () => {
     try {
@@ -155,12 +148,11 @@ function HomePage() {
   }, [tenantSlug]);
 
   const primaryAction = useMemo<HomePrimaryAction | null>(() => {
-    if (canSeeLeads) return { label: "New lead", icon: Users, onClick: openLeadDialog };
     if (canSeeInvoices) {
       return { label: "Create invoice", icon: FileText, onClick: openInvoiceDialog };
     }
     return null;
-  }, [canSeeLeads, canSeeInvoices, openLeadDialog, openInvoiceDialog]);
+  }, [canSeeInvoices, openInvoiceDialog]);
 
   const name = currentUser.user?.name || "Team member";
   const isRefreshing =
@@ -185,13 +177,12 @@ function HomePage() {
         >
           <QuickActionsSection
             tenantSlug={tenantSlug}
-            canCreateLead={canSeeLeads}
+            canManageEnquiries={canSeeEnquiries}
             canManageDeals={canSeeDeals}
             canManageInvoices={canSeeInvoices}
             canManageActivities={canSeeActivities}
             canManageContacts={canSeeContacts}
             canManageCompanies={canSeeCompanies}
-            onNewLead={openLeadDialog}
             onNewInvoice={openInvoiceDialog}
           />
         </Suspense>
@@ -227,11 +218,6 @@ function HomePage() {
         )}
       </div>
 
-      {isLeadDialogOpen && (
-        <Suspense fallback={null}>
-          <AddLeadDialog open={isLeadDialogOpen} onOpenChange={setLeadDialogOpen} />
-        </Suspense>
-      )}
       {canSeeInvoices && isInvoiceDialogOpen && (
         <Suspense fallback={null}>
           <InvoiceCreateDialog open={isInvoiceDialogOpen} onOpenChange={setInvoiceDialogOpen} />

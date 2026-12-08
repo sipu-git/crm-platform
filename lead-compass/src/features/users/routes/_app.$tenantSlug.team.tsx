@@ -1,8 +1,8 @@
 import { ProtectedRoute } from "@/components/ProtectedRoutes";
 import { usePermission } from "@/features/auth/hooks/use-permission";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUsers";
-import { useUsers, useUserMutations } from "@/features/users/hooks/useUsers";
-import { PageHeader } from "@/components/ui-kit";
+import { useUsersPage, useUserMutations } from "@/features/users/hooks/useUsers";
+import { PageHeader, ListPagination } from "@/components/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Users as UsersIcon, Mail } from "lucide-react";
@@ -16,13 +16,19 @@ import React from "react";
 import { TeamMembersTable } from "@/features/users/components/TeamMembersTable";
 import { TeamInvitationsDrawer } from "../components/TeamInvitationsList";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getClientPage, PAGE_SIZE } from "@/lib/pagination";
 
 export default function TeamPage() {
   const { can } = usePermission();
   const currentUser = useCurrentUser();
   const currentUserId = currentUser.user?.id;
 
-  const { data: items = [], isLoading, isError, error } = useUsers();
+  const [page, setPage] = React.useState(1);
+  const { data: userResponse, isLoading, isError, error } = useUsersPage(page);
+  const items = userResponse?.data ?? [];
+  const pageResult = userResponse?.meta
+    ? { items, meta: userResponse.meta }
+    : getClientPage(items, page, PAGE_SIZE);
   const { updateRole, remove } = useUserMutations();
 
   const [inviteOpen, setInviteOpen] = React.useState(false);
@@ -138,7 +144,7 @@ export default function TeamPage() {
                 <CardTitle className="text-base">
                   Members
                   {!isInitialLoad && (
-                    <span className="ml-2 text-sm font-normal text-muted-foreground">{items.length}</span>
+                    <span className="ml-2 text-sm font-normal text-muted-foreground">{userResponse?.meta?.total ?? items.length}</span>
                   )}
                 </CardTitle>
                 <CardDescription>Search, filter and manage roles for your workspace.</CardDescription>
@@ -215,6 +221,9 @@ export default function TeamPage() {
                   setRoleFilter("ALL");
                 }}
               />
+              {!isInitialLoad && pageResult.items.length > 0 && (
+                <ListPagination meta={pageResult.meta} onPageChange={setPage} />
+              )}
             </CardContent>
           </Card>
 

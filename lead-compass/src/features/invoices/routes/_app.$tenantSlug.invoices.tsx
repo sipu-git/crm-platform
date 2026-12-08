@@ -1,8 +1,8 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useInvoices } from "@/features/invoices/hooks/useInvoices";
+import { useInvoicesPage } from "@/features/invoices/hooks/useInvoices";
 import { useState } from "react";
-import { PageHeader, TableSkeleton, EmptyState } from "@/components/ui-kit";
+import { PageHeader, TableSkeleton, EmptyState, ListPagination } from "@/components/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 
@@ -19,12 +19,18 @@ import { formatCurrency } from "@/lib/currency";
 import { useAuthPayload } from "@/features/auth/hooks/useAuthPayload";
 import { InvoiceStatus } from "@/features/invoices/types/invoices.type";
 import { InvoiceCreateDialog } from "@/features/invoices/components/InvoiceCreateDialog";
+import { getClientPage, PAGE_SIZE } from "@/lib/pagination";
 
 const fmt = (n: number, _currency?: string) => formatCurrency(n);
 
 export default function InvoicesPage() {
   const navigate = useNavigate();
-  const { data: invoices = [], isLoading: loading, isError } = useInvoices();
+  const [page, setPage] = useState(1);
+  const { data: invoiceResponse, isLoading: loading, isError } = useInvoicesPage(page);
+  const invoices = invoiceResponse?.data ?? [];
+  const pageResult = invoiceResponse?.meta
+    ? { items: invoices, meta: invoiceResponse.meta }
+    : getClientPage(invoices, page, PAGE_SIZE);
   const { tenantSlug = "" } = useParams();
   const [createOpen, setCreateOpen] = useState(false);
   const auth = useAuthPayload()
@@ -44,11 +50,11 @@ export default function InvoicesPage() {
 
       <div className="space-y-4 p-6">
         {isError && <p role="alert" className="text-sm text-destructive">Could not load invoices. Please try again.</p>}
-        {loading && (!invoices || invoices.length === 0) && <TableSkeleton />}
-        {!loading && (!invoices || invoices.length === 0) && (
+        {loading && invoices.length === 0 && <TableSkeleton rows={PAGE_SIZE} cols={6} />}
+        {!loading && pageResult.items.length === 0 && (
           <EmptyState title="No invoices yet" description="Create your first invoice to get paid faster." />
         )}
-        {invoices && invoices.length > 0 && (
+        {pageResult.items.length > 0 && (
           <div className="overflow-hidden">
             <div className="overflow-x-auto scroller-hide rounded-lg border bg-card">
               <Table className="w-full text-sm">
@@ -63,7 +69,7 @@ export default function InvoicesPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody className="divide-y-[0.5px]">
-                  {invoices.map((inv) => (
+                  {pageResult.items.map((inv) => (
                     <TableRow key={inv.id} className="hover:bg-muted/40">
                       <TableCell className="px-3 py-2 font-medium">
                         <Link
@@ -95,6 +101,7 @@ export default function InvoicesPage() {
             </div>
           </div>
         )}
+        {!loading && pageResult.items.length > 0 && <ListPagination meta={pageResult.meta} onPageChange={setPage} />}
       </div>
       {!isClient && <InvoiceCreateDialog
         open={createOpen}

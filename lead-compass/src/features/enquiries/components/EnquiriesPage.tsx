@@ -1,8 +1,9 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Check, Clock3, Inbox, Plus, UsersRound } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/ui-kit";
+import { PageHeader, ListPagination } from "@/components/ui-kit";
 import type { EnquiriesPageProps } from "@/features/enquiries/utils/enquiries.constants";
 import { STATUS_META, STATUS_ORDER } from "@/features/enquiries/utils/enquiries.constants";
 import { EnquiriesToolbar } from "@/features/enquiries/components/EnquiriesToolbar";
@@ -16,6 +17,16 @@ const statIcons = [Inbox, Clock3, UsersRound, Check];
 
 export default function EnquiriesPage(data: EnquiriesPageProps) {
   const [createOpen, setCreateOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    if (searchParams.get("create") !== "1") return;
+    setCreateOpen(true);
+    setSearchParams((previous) => {
+      previous.delete("create");
+      return previous;
+    }, { replace: true });
+  }, [searchParams, setSearchParams]);
+
   const visible = useMemo(() => {
     const query = data.query.trim().toLowerCase();
     return data.enquiries.filter((row) => {
@@ -32,7 +43,7 @@ export default function EnquiriesPage(data: EnquiriesPageProps) {
   if (data.isLoading) return <EnquiriesPageSkeleton />;
 
   const counts = STATUS_ORDER.map((status) => data.enquiries.filter((row) => row.enquiryStatus === status).length);
-  const total = data.enquiries.length;
+  const total = data.pagination.total;
   const statValues = [total, counts[0] + counts[1], counts[2], counts[3]];
   const statLabels = ["All enquiries", "Needs review", "Approved", "Closed"];
   const statHints = ["In this workspace", "Pending or in review", "Ready for follow-up", "Rejected requests"];
@@ -95,6 +106,7 @@ export default function EnquiriesPage(data: EnquiriesPageProps) {
             </div>
           )}
         </section>
+        {visible.length > 0 && <ListPagination meta={data.pagination} onPageChange={data.onPageChange} />}
       </div>
 
       <EnquiryFormDialog open={createOpen} onOpenChange={setCreateOpen} tenantId={data.tenantId} />

@@ -18,6 +18,17 @@ export function useDeals(filters?: DealFilters, options: { enabled?: boolean } =
   });
 }
 
+export function useDealsPage(page: number, enabled = true) {
+  const params = { page, limit: 5 };
+  return useQuery({
+    queryKey: dealsKeys.list(params),
+    queryFn: () => dealsApi.listPage(params),
+    enabled,
+    placeholderData: (previous) => previous,
+    ...cache,
+  });
+}
+
 export function useDealById(id: string) {
   return useQuery({
     queryKey: dealsKeys.detail(id),

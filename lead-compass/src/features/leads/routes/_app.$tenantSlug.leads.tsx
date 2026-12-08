@@ -1,16 +1,45 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 // features/leads/leads.page.tsx
 import { useEffect, useMemo, useState } from "react";
-import { PageHeader, EmptyState, TableSkeleton } from "@/components/ui-kit";
-import { Button } from "@/components/ui/button";
+import { PageHeader, EmptyState, ListPagination } from "@/components/ui-kit";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus } from "lucide-react";
 import { LEAD_STATUSES, LEAD_STATUS_COLORS } from "@/features/leads/types/lead.types";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useLeads, useSearchLeads } from "@/features/leads/hooks/useLeads";
 import { useAuthPayload } from "@/features/auth/hooks/useAuthPayload";
 import SearchLead from "@/features/leads/components/SearchLead";
-import { AddLeadDialog } from "@/features/leads/components/AddLeadDialog";
+import { getClientPage, PAGE_SIZE } from "@/lib/pagination";
+
+function LeadsTableSkeleton() {
+  const columns = ["Name", "Company", "Designation", "Source", "Status", "Email", "Phone", "Project", "Project type", "Assignee"];
+
+  return (
+    <div className="overflow-hidden rounded-md border bg-card" role="status" aria-label="Loading leads">
+      <div className="overflow-x-auto">
+        <Table className="w-full text-sm">
+          <TableHeader className="bg-muted/40">
+            <TableRow>
+              {columns.map((column) => <TableHead key={column} className="px-3 py-2">{column}</TableHead>)}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {Array.from({ length: PAGE_SIZE }, (_, row) => (
+              <TableRow key={row}>
+                {columns.map((column, col) => (
+                  <TableCell key={column} className="px-3 py-3">
+                    <Skeleton className={`h-4 ${col === 0 ? "w-28" : col === 1 || col === 5 ? "w-32" : "w-20"}`} />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <span className="sr-only">Loading leads list</span>
+    </div>
+  );
+}
 
 function useDebouncedValue(value: string, delayMs: number) {
   const [debounced, setDebounced] = useState(value);
@@ -26,53 +55,43 @@ export default function LeadsPage() {
   const [q, setQ] = useState("");
   const debouncedQuery = useDebouncedValue(q.trim(), 300);
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [createOpen, setCreateOpen] = useState(false);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [page, setPage] = useState(1);
   const navigate = useNavigate();
   const auth = useAuthPayload()
   const isSalesRep = auth?.user.role === "SALES_REP";
 
-  useEffect(() => {
-    if (searchParams.get("create") !== "1") return;
-    setCreateOpen(true);
-    setSearchParams((previous) => {
-      previous.delete("create");
-      return previous;
-    }, { replace: true });
-  }, [searchParams, setSearchParams]);
-
   const isSearching = debouncedQuery.length > 0;
 
-  const { data: allLeads = [], isLoading: loadingAll } = useLeads();
-  const { data: searchResults = [], isFetching: searching } = useSearchLeads(debouncedQuery);
+  const requestFilters = { page, limit: PAGE_SIZE, ...(statusFilter !== "all" ? { status: statusFilter } : {}) };
+  const { data: allLeadResponse, isLoading: loadingAll } = useLeads(requestFilters);
+  const { data: searchResponse, isFetching: searching } = useSearchLeads(debouncedQuery, requestFilters);
 
-  const sourceLeads = isSearching ? searchResults : allLeads;
+  const sourceResponse = isSearching ? searchResponse : allLeadResponse;
+  const sourceLeads = sourceResponse?.data ?? [];
   const loading = isSearching ? searching : loadingAll;
 
-  const filtered = useMemo(() => {
+  const filteredRecords = useMemo(() => {
     if (statusFilter === "all") return sourceLeads;
     return sourceLeads.filter((l) => l.status === statusFilter);
   }, [sourceLeads, statusFilter]);
+  const pageResult = sourceResponse?.meta
+    ? { items: filteredRecords, meta: sourceResponse.meta }
+    : getClientPage(filteredRecords, page, PAGE_SIZE);
+  const filtered = pageResult.items;
 
   return (
     <div>
       <PageHeader
         title={isSalesRep ? "My assigned leads" : "Leads"}
         description={isSalesRep ? "Prospects currently assigned to you." : "Prospects and inbound contacts across your workspace."}
-        actions={
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="mr-2 h-4 w-4" />
-            New lead
-          </Button>
-        }
       />
 
       <div className="space-y-4 p-6">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-55 flex-1 bg-background">
-            <SearchLead value={q} onValueChange={setQ} />
+            <SearchLead value={q} onValueChange={(value) => { setQ(value); setPage(1); }} />
           </div>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <Select value={statusFilter} onValueChange={(value) => { setStatusFilter(value); setPage(1); }}>
             <SelectTrigger className="h-9 w-40 bg-card">
               <SelectValue placeholder="All statuses" />
             </SelectTrigger>
@@ -87,22 +106,14 @@ export default function LeadsPage() {
           </Select>
         </div>
 
-        {loading && filtered.length === 0 && <TableSkeleton />}
+        {loading && filtered.length === 0 && <LeadsTableSkeleton />}
 
         {!loading && filtered.length === 0 && (
           <EmptyState
             title={isSearching ? `No leads match "${debouncedQuery}"` : "No leads found"}
-            description={
-              isSearching
-                ? "Try a different search term, or clear the search to see all leads."
-                : "Try clearing filters or add a new lead to get started."
-            }
-            action={
-              <Button onClick={() => setCreateOpen(true)}>
-                <Plus className="mr-2 h-4 w-4" />
-                New lead
-              </Button>
-            }
+            description={isSearching
+              ? "Try a different search term, or clear the search to see all leads."
+              : "Try clearing filters to see all leads."}
           />
         )}
 
@@ -162,9 +173,8 @@ export default function LeadsPage() {
             </div>
           </div>
         )}
+        {!loading && filtered.length > 0 && <ListPagination meta={pageResult.meta} onPageChange={setPage} />}
       </div>
-
-      <AddLeadDialog open={createOpen} onOpenChange={setCreateOpen} />
     </div>
   );
 }

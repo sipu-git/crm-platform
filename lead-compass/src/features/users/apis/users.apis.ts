@@ -1,7 +1,12 @@
 import { api } from "@/api/client";
+import { parsePaginatedResponse, type PaginatedResponse, type PaginationParams } from "@/lib/pagination";
 import type { Invite, InvitePayload, InviteResult, UpdateRolePayload, SearchPersonResult } from "../types";
 
 export const userApi = {
+  listPage: async (params: PaginationParams): Promise<PaginatedResponse<Invite>> => {
+    const res = await api.get<unknown>("/users", { params });
+    return parsePaginatedResponse(res.data);
+  },
   list: async (): Promise<Invite[]> => {
     const res = await api.get("/users");
     return res.data.data as Invite[];
@@ -25,6 +30,11 @@ export const userApi = {
   listInvites: async (): Promise<Invite[]> => {
     const res = await api.get("/users/invites");
     return res.data.data as Invite[];
+  },
+
+  listInvitesPage: async (params: PaginationParams): Promise<PaginatedResponse<Invite>> => {
+    const res = await api.get<unknown>("/users/invites", { params });
+    return parsePaginatedResponse<Invite>(res.data);
   },
 
   resendInvite: async (inviteId: string): Promise<void> => {

@@ -28,6 +28,19 @@ export function useInvoices(filters?: ListInvoicesQuery, options: { enabled?: bo
   });
 }
 
+export function useInvoicesPage(page: number, options: { enabled?: boolean } = {}) {
+  const auth = useAuthPayload();
+  const own = auth?.user.role === "CLIENT";
+  const params = { page, limit: 5 };
+  return useQuery({
+    queryKey: invoicesKeys.list({ ...params, own }),
+    queryFn: () => invoiceApi.listPage(params, own),
+    enabled: options.enabled ?? true,
+    placeholderData: (previous) => previous,
+    ...cache,
+  });
+}
+
 export function useInvoiceById(id: string) {
   const auth = useAuthPayload();
   const role = auth?.user.role;

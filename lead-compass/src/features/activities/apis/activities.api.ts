@@ -1,10 +1,15 @@
 
 import { api } from "@/api/client";
+import { parsePaginatedResponse, type PaginatedResponse, type PaginationParams } from "@/lib/pagination";
 import type { Activity, CreateActivityInput, ListActivitiesQuery, UpdateActivityInput } from "../types/activities.types";
 type Envelope<T> = { data: T };
 const payload = <T,>(response: { data: Envelope<T> }) => response.data.data;
 
 export const activitiesApi = {
+  async listPage(params: PaginationParams, own = false): Promise<PaginatedResponse<Activity>> {
+    const path = own ? "/activities/view-activity" : "/activities";
+    return parsePaginatedResponse((await api.get<unknown>(path, { params })).data);
+  },
   async list(filters: ListActivitiesQuery = {}): Promise<Activity[]> {
     return payload(await api.get<Envelope<Activity[]>>("/activities", { params: filters }));
   },

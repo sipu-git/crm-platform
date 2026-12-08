@@ -2,7 +2,7 @@ import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {deleteNotifications,fetchAllNotifications,markAllRead,markRead,notificationsSelectors} from "@/features/notifications/slice";
-import { PageHeader, EmptyState } from "@/components/ui-kit";
+import { PageHeader, EmptyState, ListPagination } from "@/components/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Check, Trash2, X } from "lucide-react";
@@ -12,15 +12,25 @@ import { toast } from "sonner";
 export default function NotificationsPage() {
   const { tenantSlug = "" } = useParams();
   const dispatch = useAppDispatch();
-  const items = useAppSelector(notificationsSelectors.selectAll);
+  const allItems = useAppSelector(notificationsSelectors.selectAll);
+  const pageIds = useAppSelector((state) => state.notifications.pageIds);
+  const pagination = useAppSelector((state) => state.notifications.pagination);
+  const [page, setPage] = useState(1);
+  const items = pageIds.map((id) => allItems.find((item) => item.id === id)).filter((item) => item !== undefined);
 
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    dispatch(fetchAllNotifications());
-  }, [dispatch, tenantSlug]);
+    dispatch(fetchAllNotifications(page));
+  }, [dispatch, tenantSlug, page]);
+
+  useEffect(() => {
+    if (pagination && page > Math.max(pagination.totalPages, 1)) {
+      setPage(Math.max(pagination.totalPages, 1));
+    }
+  }, [page, pagination]);
 
   const allSelected = items.length > 0 && selectedIds.size === items.length;
   const someSelected = selectedIds.size > 0;
@@ -50,6 +60,7 @@ export default function NotificationsPage() {
     setDeleting(true);
     try {
       await dispatch(deleteNotifications(ids)).unwrap();
+      dispatch(fetchAllNotifications(page));
       toast.success(`Deleted ${ids.length} notification${ids.length === 1 ? "" : "s"}`);
       setSelectMode(false);
       setSelectedIds(new Set());
@@ -140,6 +151,7 @@ export default function NotificationsPage() {
             ))}
           </div>
         )}
+        {pagination && items.length > 0 && <ListPagination meta={pagination} onPageChange={setPage} />}
       </div>
     </div>
   );

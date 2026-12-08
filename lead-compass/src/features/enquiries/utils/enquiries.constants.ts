@@ -1,4 +1,5 @@
 import type { Enquiry, EnquiryStatus } from "@/features/enquiries/types/enquiry.types";
+import type { PaginationMeta } from "@/lib/pagination";
 
 export interface EnquiriesPageProps {
   enquiries: Enquiry[];
@@ -16,6 +17,8 @@ export interface EnquiriesPageProps {
   pendingDeleteId: string | null;
   onDeleteDialogOpenChange: (open: boolean) => void;
   tenantId: string;
+  pagination: PaginationMeta;
+  onPageChange: (page: number) => void;
 }
 
 export const STATUS_META: Record<EnquiryStatus,

@@ -1,4 +1,5 @@
 import type { EntityState } from "@reduxjs/toolkit";
+import type { PaginationMeta } from "@/lib/pagination";
 export const NOTIFICATION_STATUSES = [
   "PENDING",
   "SENT",
@@ -40,6 +41,8 @@ export type NotificationSliceStatus = "idle" | "loading" | "succeeded" | "failed
 export interface NotificationExtraState {
   status: NotificationSliceStatus;
   error: string | null;
+  pageIds: string[];
+  pagination: PaginationMeta | null;
 }
 
 export type NotificationState = EntityState<Notification, string> & NotificationExtraState;
@@ -47,4 +50,6 @@ export type NotificationState = EntityState<Notification, string> & Notification
 export const notificationInitialExtraState: NotificationExtraState = {
   status: "idle",
   error: null,
+  pageIds: [],
+  pagination: null,
 };

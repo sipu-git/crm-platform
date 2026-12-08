@@ -1,4 +1,5 @@
 import { api } from "@/api/client";
+import { parsePaginatedResponse, type PaginatedResponse, type PaginationParams } from "@/lib/pagination";
 import { Company, CompanyListMeta, CompanyListResponse, CreateCompany, OwnCompanyUser, UpdateCompany } from "../types/companies.types";
 
 type Wrapped<T> = T | { data: T };
@@ -45,6 +46,9 @@ const sub_url = "/companies";
 
 export const companiesApi = {
   async list(): Promise<CompanyListResponse> { return parseCompanyListResponse((await api.get<unknown>(`${sub_url}/view-company-list`)).data); },
+  async listPage(params: PaginationParams & { search?: string; industry?: string }): Promise<PaginatedResponse<Company>> {
+    return parsePaginatedResponse((await api.get<unknown>(`${sub_url}/view-company-list`, { params })).data);
+  },
   async getById(id: string): Promise<Company> { return unwrap((await api.get<Wrapped<Company>>(`${sub_url}/${id}`)).data); },
   async getOwn(): Promise<Company> { return unwrap((await api.get<Wrapped<OwnCompanyUser>>(`${sub_url}/view-own-company`)).data).company; },
   async updateOwn(value: UpdateCompany): Promise<Company> { return unwrap((await api.patch<Wrapped<{ company: Company }>>(`${sub_url}/modify-company`, value)).data).company; },

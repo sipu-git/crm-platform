@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchAuditLogs } from '@/features/audit/api/audit.api';
-import { AuditLog } from '@/features/audit/types';
 
-export const useAuditLogs = () => {
-  return useQuery<AuditLog[], Error>({
-    queryKey: ['audit', 'logs'],
-    queryFn: fetchAuditLogs,
+export const useAuditLogs = (page: number) => {
+  return useQuery({
+    queryKey: ['audit', 'logs', page],
+    queryFn: () => fetchAuditLogs(page),
+    placeholderData: (previous) => previous,
     staleTime: 5 * 60_000,
   });
 };

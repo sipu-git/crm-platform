@@ -12,7 +12,7 @@ import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerHeader, Dr
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useInvites, useUserMutations } from "@/features/users/hooks/useUsers";
+import { useInvites, useInvitesPage, useUserMutations } from "@/features/users/hooks/useUsers";
 import type { Invite, Role } from "@/features/users/types";
 import { ROLE_OPTIONS } from "@/features/users/types";
 import {
@@ -26,6 +26,7 @@ import {
 import { inviteUserSchema } from "@/features/users/validation";
 import { FormAlert, useFormAlert } from "@/components/ui/form-alert";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { ListPagination } from "@/components/ui-kit";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -308,25 +309,21 @@ const InvitationCard = memo(function InvitationCard({
 
 // ─── List panel (lives inside the drawer) ───────────────────────────────────
 
-const PAGE_SIZE = 10;
-
 type PanelProps = {
   /** Tells the parent drawer whether a nested dialog is open, so outside-clicks don't close the drawer. */
   onModalChange: (open: boolean) => void;
 };
 
 function InvitationsPanel({ onModalChange }: PanelProps) {
-  const { data: allInvites = [], isLoading } = useInvites();
+  const [page, setPage] = useState(1);
+  const { data: inviteResponse, isLoading } = useInvitesPage(page);
+  const allInvites = inviteResponse?.data ?? [];
+  const pagination = inviteResponse?.meta;
   const { resendInvite, revokeInvite } = useUserMutations();
   const { alert, showSuccess, showError, dismiss } = useFormAlert();
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [editTarget, setEditTarget] = useState<Invite | null>(null);
   const [revokeTarget, setRevokeTarget] = useState<Invite | null>(null);
-  // State-based refs so the observer re-attaches once the elements mount
-  const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
-  const [sentinelEl, setSentinelEl] = useState<HTMLDivElement | null>(null);
-  const total = allInvites.length;
-  const hasMore = visibleCount < total;
+  const total = pagination?.total ?? allInvites.length;
 
   // Report nested-dialog state to the drawer
   const modalOpen = !!editTarget || !!revokeTarget;
@@ -336,16 +333,10 @@ function InvitationsPanel({ onModalChange }: PanelProps) {
   useEffect(() => () => onModalChange(false), [onModalChange]);
 
   useEffect(() => {
-    if (!scrollEl || !sentinelEl || !hasMore) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setVisibleCount((c) => c + PAGE_SIZE);
-      },
-      { root: scrollEl, rootMargin: "120px" }
-    );
-    observer.observe(sentinelEl);
-    return () => observer.disconnect();
-  }, [scrollEl, sentinelEl, hasMore, visibleCount]);
+    if (pagination && page > Math.max(pagination.totalPages, 1)) {
+      setPage(Math.max(pagination.totalPages, 1));
+    }
+  }, [page, pagination]);
 
   // ── Handlers (stable so memoized cards don't re-render) ──
   const handleResend = useCallback(
@@ -405,7 +396,6 @@ function InvitationsPanel({ onModalChange }: PanelProps) {
       </DrawerHeader>
 
       <div
-        ref={setScrollEl}
         data-vaul-no-drag
         className="min-h-0 flex-1 overflow-y-auto px-5 py-4"
       >
@@ -431,7 +421,7 @@ function InvitationsPanel({ onModalChange }: PanelProps) {
 
         {!isLoading && total > 0 && (
           <div className="flex flex-col gap-3">
-            {allInvites.slice(0, visibleCount).map((invite) => (
+            {allInvites.map((invite) => (
               <InvitationCard
                 key={invite.id}
                 invite={invite}
@@ -444,15 +434,7 @@ function InvitationsPanel({ onModalChange }: PanelProps) {
           </div>
         )}
 
-        {/* Infinite-scroll sentinel */}
-        <div ref={setSentinelEl} className="flex h-8 items-center justify-center">
-          {hasMore && (
-            <span className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Loading more…
-            </span>
-          )}
-        </div>
+        {!isLoading && pagination && total > 0 && (<ListPagination meta={pagination} onPageChange={setPage} />)}
       </div>
 
       <EditInviteDialog

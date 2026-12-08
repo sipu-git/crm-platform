@@ -1,10 +1,11 @@
 import { lazy, Suspense, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Kanban as KanbanIcon, Rows3 } from "lucide-react";
-import { useDealBoard, useDeals } from "@/features/deals/hooks/useDeals";
-import { PageHeader, EmptyState } from "@/components/ui-kit";
+import { useDealBoard, useDealsPage } from "@/features/deals/hooks/useDeals";
+import { PageHeader, EmptyState, ListPagination } from "@/components/ui-kit";
 import { Button } from "@/components/ui/button";
 import { DealsTableSkeleton, KanbanSkeleton } from "@/features/deals/components/DealsSkeletons";
+import { getClientPage, PAGE_SIZE } from "@/lib/pagination";
 
 type ViewMode = "kanban" | "table";
 
@@ -14,8 +15,13 @@ const DealsTableView = lazy(() => import("@/features/deals/components/DealsTable
 export default function DealsPage() {
   const { tenantSlug = "" } = useParams();
   const [view, setView] = useState<ViewMode>("kanban");
+  const [page, setPage] = useState(1);
   const { data: board = [], isLoading: boardLoading, isError: boardError } = useDealBoard();
-  const {data: deals = [],isLoading: dealsLoading,isError: dealsError} = useDeals(undefined, { enabled: view === "table" });
+  const {data: dealsResponse,isLoading: dealsLoading,isError: dealsError} = useDealsPage(page, view === "table");
+  const deals = dealsResponse?.data ?? [];
+  const pageResult = dealsResponse?.meta
+    ? { items: deals, meta: dealsResponse.meta }
+    : getClientPage(deals, page, PAGE_SIZE);
   const loading = dealsLoading || boardLoading;
 
   return (
@@ -38,7 +44,7 @@ export default function DealsPage() {
               size="sm"
               variant={view === "table" ? "secondary" : "ghost"}
               className="rounded-none border-l"
-              onClick={() => setView("table")}
+              onClick={() => { setView("table"); setPage(1); }}
             >
               <Rows3 className="mr-2 h-4 w-4" />
               Table
@@ -71,7 +77,10 @@ export default function DealsPage() {
             {view === "kanban" ? (
               <KanbanView tenantSlug={tenantSlug} board={board} />
             ) : (
-              <DealsTableView deals={deals} tenantSlug={tenantSlug} />
+              <>
+                <DealsTableView deals={pageResult.items} tenantSlug={tenantSlug} />
+                <ListPagination meta={pageResult.meta} onPageChange={setPage} />
+              </>
             )}
           </Suspense>
         )}

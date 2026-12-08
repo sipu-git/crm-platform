@@ -1,5 +1,6 @@
 import { api } from "@/api/client";
-import { Lead, CreateLeadInput, UpdateLeadInput, LeadStatus, LeadListMeta, LeadListResponse } from "../types/lead.types";
+import { Lead, UpdateLeadInput, LeadStatus, LeadListMeta, LeadListResponse } from "../types/lead.types";
+import type { PaginationParams } from "@/lib/pagination";
 
 const subUrl = "/module-leads/lead";
 
@@ -41,18 +42,13 @@ function parseLeadListResponse(payload: unknown): LeadListResponse {
 }
 
 export const leadsApi = {
-    getAll: async (filters?: Record<string, unknown>): Promise<LeadListResponse> => {
+    getAll: async (filters?: Record<string, unknown> & Partial<PaginationParams>): Promise<LeadListResponse> => {
         const response = await api.get<unknown>(subUrl, { params: filters });
         return parseLeadListResponse(response.data);
     },
     
     getById: async (id: string): Promise<Lead> => {
         const response = await api.get<{ data: Lead }>(`${subUrl}/${id}`);
-        return response.data.data;
-    },
-
-    create: async (data: CreateLeadInput): Promise<Lead> => {
-        const response = await api.post<{ data: Lead }>(subUrl, data);
         return response.data.data;
     },
 
@@ -74,9 +70,9 @@ export const leadsApi = {
         const response = await api.patch<{ data: Lead }>(`${subUrl}/${leadId}/assign`, { assignId });
         return response.data.data;
     },
-    search: async (query: string): Promise<Lead[]> => {
-        const response = await api.get<unknown>(`${subUrl}/search-lead`, { params: { query } });
-        return parseLeadListResponse(response.data).data;
+    search: async (query: string, pagination?: PaginationParams): Promise<LeadListResponse> => {
+        const response = await api.get<unknown>(`${subUrl}/search-lead`, { params: { query, ...pagination } });
+        return parseLeadListResponse(response.data);
     },
     convert: async (id: string): Promise<{ lead: Lead; clientUser: any; isNewClient: boolean }> => {
         const response = await api.post<{ data: { lead: Lead; clientUser: any; isNewClient: boolean } }>(`${subUrl}/${id}/convert`);

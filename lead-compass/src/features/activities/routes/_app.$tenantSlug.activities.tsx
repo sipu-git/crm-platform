@@ -9,10 +9,11 @@ import {
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { PageHeader, EmptyState, TableSkeleton } from "@/components/ui-kit";
-import { useActivities, useActivityMutation, useOwnActivities } from "@/features/activities/hooks/useActivities";
+import { PageHeader, EmptyState, TableSkeleton, ListPagination } from "@/components/ui-kit";
+import { useActivitiesPage, useActivityMutation } from "@/features/activities/hooks/useActivities";
 import { useAuthPayload } from "@/features/auth/hooks/useAuthPayload";
 import type { Activity, ActivityType, ActivityPriority } from "@/features/activities/types/activities.types";
+import { getClientPage, PAGE_SIZE } from "@/lib/pagination";
 
 const TYPE_ICON: Record<ActivityType, React.ReactNode> = {
     CALL: <Phone className="h-4 w-4" />,
@@ -143,9 +144,9 @@ export default function ActivitiesPage() {
     const { tenantSlug = "" } = useParams();
     const isSaleRep = auth?.user.role === "SALES_REP";
 
-    const allQuery = useActivities(undefined, !isSaleRep);
-    const ownQuery = useOwnActivities(isSaleRep);
-    const { data: items = [], isLoading, isError } = isSaleRep ? ownQuery : allQuery;
+    const [page, setPage] = useState(1);
+    const { data: activityResponse, isLoading, isError } = useActivitiesPage(page, isSaleRep);
+    const items = activityResponse?.data ?? [];
 
     const { complete } = useActivityMutation();
     // const live = useActivityRealtime(tenantSlug);
@@ -188,6 +189,12 @@ export default function ActivitiesPage() {
 
     const visible = BUCKETS.filter((b) => (focus ? b.key === focus : true));
     const totalShown = visible.reduce((n, b) => n + grouped[b.key].length, 0);
+    const flattened = visible.flatMap((bucket) => grouped[bucket.key]);
+    const pageResult = activityResponse?.meta
+        ? { items: flattened, meta: activityResponse.meta }
+        : getClientPage(flattened, page, PAGE_SIZE);
+    const pageBuckets: Record<BucketKey, Activity[]> = { overdue: [], today: [], week: [], later: [], done: [] };
+    pageResult.items.forEach((activity) => pageBuckets[bucketOf(activity, now)].push(activity));
 
     return (
         <div>
@@ -207,7 +214,7 @@ export default function ActivitiesPage() {
                         return (
                             <button
                                 key={k}
-                                onClick={() => { setFocus(active ? null : k); if (k === "done") setShowDone(true); }}
+                                onClick={() => { setFocus(active ? null : k); setPage(1); if (k === "done") setShowDone(true); }}
                                 className={`rounded-lg border bg-card p-3 text-left transition-colors hover:bg-muted/50 ${active ? "border-primary bg-muted" : ""}`}
                             >
                                 <div className="text-xs text-muted-foreground">{b.label}</div>
@@ -225,7 +232,7 @@ export default function ActivitiesPage() {
                         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                         <Input
                             value={query}
-                            onChange={(e) => setQuery(e.target.value)}
+                            onChange={(e) => { setQuery(e.target.value); setPage(1); }}
                             placeholder="Search title, description, assignee…"
                             className="pl-8"
                         />
@@ -234,7 +241,7 @@ export default function ActivitiesPage() {
                         {(Object.keys(TYPE_ICON) as ActivityType[]).map((t) => (
                             <button
                                 key={t}
-                                onClick={() => toggleType(t)}
+                                onClick={() => { toggleType(t); setPage(1); }}
                                 title={t}
                                 aria-pressed={types.has(t)}
                                 className={`rounded-md border p-2 transition-colors ${types.has(t) ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"}`}
@@ -244,7 +251,7 @@ export default function ActivitiesPage() {
                         ))}
                         {(types.size > 0 || focus || query) && (
                             <button
-                                onClick={() => { setTypes(new Set()); setFocus(null); setQuery(""); }}
+                                onClick={() => { setTypes(new Set()); setFocus(null); setQuery(""); setPage(1); }}
                                 className="ml-1 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                             >
                                 <X className="h-3 w-3" /> Clear
@@ -259,7 +266,7 @@ export default function ActivitiesPage() {
 
                 {/* Grouped list */}
                 {isLoading && !items.length ? (
-                    <TableSkeleton />
+                    <TableSkeleton rows={PAGE_SIZE} cols={4} />
                 ) : totalShown === 0 ? (
                     <EmptyState
                         title="No activities"
@@ -268,7 +275,7 @@ export default function ActivitiesPage() {
                 ) : (
                     <div className="space-y-6">
                         {visible.map((b) => {
-                            const list = grouped[b.key];
+                            const list = pageBuckets[b.key];
                             if (!list.length) return null;
                             const collapsible = b.key === "done";
                             const open = !collapsible || showDone || focus === "done";
@@ -306,6 +313,9 @@ export default function ActivitiesPage() {
                             );
                         })}
                     </div>
+                )}
+                {!isLoading && pageResult.items.length > 0 && (
+                    <ListPagination meta={pageResult.meta} onPageChange={setPage} />
                 )}
             </div>
         </div>

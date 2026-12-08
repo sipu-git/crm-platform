@@ -83,7 +83,7 @@ export function TeamMembersTable({
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {isInitialLoad && Array.from({ length: 6 }).map((_, i) => (
+                        {isInitialLoad && Array.from({ length: 5 }).map((_, i) => (
                             <TableRow key={i} className="hover:bg-transparent">
                                 <TableCell>
                                     <div className="flex items-center gap-3">

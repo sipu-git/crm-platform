@@ -1,4 +1,5 @@
 import { api } from "@/api/client";
+import { parsePaginatedResponse, type PaginatedResponse, type PaginationParams } from "@/lib/pagination";
 import type { CreateEnquiryInput, Enquiry } from "../types/enquiry.types";
 
 const subUrl = "/enquiry";
@@ -10,6 +11,9 @@ export const enquiriesApi = {
   getAll: async (): Promise<Enquiry[]> => {
     const response = await api.get<{ data: Enquiry[] }>(subUrl);
     return response.data.data;
+  },
+  getPage: async (params: PaginationParams): Promise<PaginatedResponse<Enquiry>> => {
+    return parsePaginatedResponse((await api.get<unknown>(subUrl, { params })).data);
   },
 
   getById: async (id: string): Promise<Enquiry> => {

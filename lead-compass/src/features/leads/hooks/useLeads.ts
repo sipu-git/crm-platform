@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { leadsKeys } from "../keys/leads.keys";
 import { leadsApi } from "../apis/leads.api";
-import { CreateLeadInput, Lead, LeadListResponse, LeadStatus, UpdateLeadInput } from "../types/lead.types";
+import { Lead, LeadStatus, UpdateLeadInput } from "../types/lead.types";
 
 let caching = {
     staleTime: 1000 * 60,
@@ -12,7 +12,6 @@ export function useLeads(filters?: Record<string, unknown>) {
     return useQuery({
         queryKey: filters ? leadsKeys.list(filters) : leadsKeys.lists(),
         queryFn: () => leadsApi.getAll(filters),
-        select: (response: LeadListResponse) => response.data,
         placeholderData: keepPreviousData,
         ...caching
         // refetchInterval: 10000, 
@@ -20,10 +19,10 @@ export function useLeads(filters?: Record<string, unknown>) {
     });
 }
 
-export function useSearchLeads(query: string) {
+export function useSearchLeads(query: string, pagination?: { page: number; limit: number; status?: string }) {
     return useQuery({
-        queryKey: leadsKeys.search(query),
-        queryFn: () => leadsApi.search(query),
+        queryKey: [...leadsKeys.search(query), pagination],
+        queryFn: () => leadsApi.search(query, pagination),
         enabled: !!query,
         ...caching
     });
@@ -42,16 +41,6 @@ export function useLead(id?: string) {
         enabled: !!id,
         ...caching,
         refetchOnMount: "always",
-    });
-}
-
-export function useCreateLead() {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: (data: CreateLeadInput) => leadsApi.create(data),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: leadsKeys.lists() });
-        },
     });
 }
 

@@ -22,6 +22,16 @@ export function useActivities(filters?: ListActivitiesQuery, enabled = true) {
     });
 }
 
+export function useActivitiesPage(page: number, own: boolean) {
+    const params = { page, limit: 5 };
+    return useQuery({
+        queryKey: [...(own ? activitiesKeys.own() : activitiesKeys.lists()), params],
+        queryFn: () => activitiesApi.listPage(params, own),
+        placeholderData: (previous) => previous,
+        ...cache,
+    });
+}
+
 export function useOwnActivities(enabled = true) {
     return useQuery({
         queryKey: activitiesKeys.own(),

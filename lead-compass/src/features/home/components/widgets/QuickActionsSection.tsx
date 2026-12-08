@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {ArrowRight,BriefcaseBusiness,Building2,CalendarDays,CheckSquare,ChevronDown,FileText,Users,} from "lucide-react";
+import {ArrowRight,BriefcaseBusiness,Building2,CalendarDays,CheckSquare,ChevronDown,FileText,Inbox,Users,} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {DropdownMenu,DropdownMenuContent,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
 import { useDeals } from "@/features/deals/hooks/useDeals";
@@ -14,17 +14,16 @@ const ActivityFormDialog = lazy(() =>
   })),
 );
 
-export const QuickActionsSection = React.memo(function QuickActionsSection({tenantSlug,canCreateLead,canManageDeals,
-  canManageInvoices,canManageActivities,canManageContacts,canManageCompanies,onNewLead,onNewInvoice,
+export const QuickActionsSection = React.memo(function QuickActionsSection({tenantSlug,canManageEnquiries,canManageDeals,
+  canManageInvoices,canManageActivities,canManageContacts,canManageCompanies,onNewInvoice,
 }: {
   tenantSlug: string;
-  canCreateLead: boolean;
+  canManageEnquiries: boolean;
   canManageDeals: boolean;
   canManageInvoices: boolean;
   canManageActivities: boolean;
   canManageContacts: boolean;
   canManageCompanies: boolean;
-  onNewLead: () => void;
   onNewInvoice: () => void;
 }) {
   const navigate = useNavigate();
@@ -33,15 +32,16 @@ export const QuickActionsSection = React.memo(function QuickActionsSection({tena
   const dealsQuery = useDeals(undefined, { enabled: taskPickerOpen });
   const deals = dealsQuery.data ?? [];
 
-  const actions = [...(canCreateLead ? [
-    {
-      label: "New lead",
-      description: "Capture a new prospect",
-      icon: Users,
-      tone: "bg-sky-500/10 text-sky-600",
-      onClick: onNewLead,
-    },
-  ]
+  const actions = [...(canManageEnquiries
+    ? [
+      {
+        label: "New enquiry",
+        description: "Capture an incoming request",
+        icon: Inbox,
+        tone: "bg-sky-500/10 text-sky-600",
+        onClick: () => navigate(`/${tenantSlug}/enquires?create=1`),
+      },
+    ]
     : []),
   ...(canManageDeals
     ? [

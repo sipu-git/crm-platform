@@ -6,10 +6,10 @@ import { leadsKeys } from "@/features/leads/keys/leads.keys";
 import { contactsKeys } from "@/features/contacts/keys/contacts.keys";
 import { companiesKeys } from "@/features/companies/keys/companies.keys";
 
-export function useEnquiries() {
+export function useEnquiries(params: { page: number; limit: number; search?: string; status?: string }) {
   return useQuery({
-    queryKey: enquiriesKeys.lists(),
-    queryFn: enquiriesApi.getAll,
+    queryKey: enquiriesKeys.list(params),
+    queryFn: () => enquiriesApi.getPage(params),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
   });

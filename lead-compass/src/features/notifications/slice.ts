@@ -18,7 +18,7 @@ export const fetchUnreadNotifications = createAsyncThunk(
 
 export const fetchAllNotifications = createAsyncThunk(
   "notifications/fetchAll",
-  notificationApi.listAllNotifications,
+  (page: number) => notificationApi.listAllNotifications(page),
 );
 export const deleteNotifications = createAsyncThunk(
   "notifications/delete",
@@ -70,7 +70,9 @@ const slice = createSlice({
       })
       .addCase(fetchAllNotifications.fulfilled, (state, action) => {
         state.status = "succeeded";
-        adapter.upsertMany(state, action.payload);
+        adapter.upsertMany(state, action.payload.data);
+        state.pageIds = action.payload.data.map((item) => item.id);
+        state.pagination = action.payload.meta ?? null;
       })
       .addCase(fetchAllNotifications.rejected, (state, action) => {
         state.status = "failed";

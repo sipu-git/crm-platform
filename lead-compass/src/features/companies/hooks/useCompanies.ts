@@ -16,6 +16,16 @@ export function useCompanies() {
     });
 }
 
+export function useCompaniesPage(params: { page: number; search?: string; industry?: string }) {
+    const request = { ...params, limit: 5 };
+    return useQuery({
+        queryKey: companiesKeys.list(request),
+        queryFn: () => companiesApi.listPage(request),
+        placeholderData: (previous) => previous,
+        ...cache,
+    });
+}
+
 export function useCompanyById(id: string) {
     return useQuery({
         queryKey: companiesKeys.detail(id),

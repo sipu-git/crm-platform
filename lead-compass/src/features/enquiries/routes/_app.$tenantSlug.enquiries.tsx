@@ -5,15 +5,24 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { toast } from "sonner";
 import { handleApiError } from "@/lib/apiError";
 import EnquiriesPage from "@/features/enquiries/components/EnquiriesPage";
+import { getClientPage, PAGE_SIZE } from "@/lib/pagination";
 
 export default function EnquiriesRoutePage() {
-  const { data: enquiries = [], isLoading, error } = useEnquiries();
   const { data: auth } = useAuth();
   const { mutateAsync: approve, isPending: isApprovePending } = useApproveEnquiry();
   const { mutateAsync: reject, isPending: isRejectPending } = useRejectEnquiry();
   const { mutateAsync: deleteEnquiry, isPending: isDeletePending } = useDeleteEnquiry();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"ALL" | EnquiryStatus>("ALL");
+  const [page, setPage] = useState(1);
+  const { data: enquiryResponse, isLoading, error } = useEnquiries({
+    page,
+    limit: PAGE_SIZE,
+    search: query.trim() || undefined,
+    status: status === "ALL" ? undefined : status,
+  });
+  const enquiries = enquiryResponse?.data ?? [];
+  const pagination = enquiryResponse?.meta ?? getClientPage(enquiries, page, PAGE_SIZE).meta;
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   const confirmDelete = async () => {
@@ -38,13 +47,15 @@ export default function EnquiriesRoutePage() {
       onReject={(id) => reject(id, { onSuccess: () => toast.success("Enquiry rejected"), onError: (err) => toast.error(handleApiError(err)) })}
       onDeleteConfirm={confirmDelete}
       onDeleteRequest={setPendingDeleteId}
-      onSearchChange={setQuery}
-      onStatusChange={setStatus}
+      onSearchChange={(value) => { setQuery(value); setPage(1); }}
+      onStatusChange={(value) => { setStatus(value); setPage(1); }}
       query={query}
       status={status}
       pendingDeleteId={pendingDeleteId}
       onDeleteDialogOpenChange={(open) => { if (!open) setPendingDeleteId(null); }}
       tenantId={auth?.user?.tenantId ?? ""}
+      pagination={pagination}
+      onPageChange={setPage}
     />
   );
 }

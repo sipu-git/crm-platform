@@ -1,5 +1,6 @@
 import { api } from "@/api/client";
 import type { Notification, RegisterDeviceTokenInput } from "./types";
+import { getClientPage, PAGE_SIZE, parsePaginatedResponse, type PaginatedResponse } from "@/lib/pagination";
 
 const BASE = "/notifications";
 
@@ -8,8 +9,13 @@ export const listUnreadNotifications = async () =>
   (await api.get<Notification[]>(BASE)).data;
 
 // GET /all — full history
-export const listAllNotifications = async () =>
-  (await api.get<Notification[]>(`${BASE}/all`)).data;
+export const listAllNotifications = async (page: number): Promise<PaginatedResponse<Notification>> => {
+  const { data } = await api.get<unknown>(`${BASE}/all`, { params: { page, limit: 5 } });
+  const response = parsePaginatedResponse<Notification>(data);
+  if (response.meta) return response;
+  const clientPage = getClientPage(response.data, page, PAGE_SIZE);
+  return { data: clientPage.items, meta: clientPage.meta };
+};
 
 // PATCH /:id/read
 export const markNotificationRead = async (id: string) => {

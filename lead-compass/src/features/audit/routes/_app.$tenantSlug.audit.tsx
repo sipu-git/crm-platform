@@ -1,9 +1,16 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PageHeader, EmptyState, TableSkeleton } from "@/components/ui-kit";
+import { PageHeader, EmptyState, TableSkeleton, ListPagination } from "@/components/ui-kit";
 import { useAuditLogs } from "@/features/audit/hooks/useAuditLogs";
+import { useState } from "react";
+import { getClientPage, PAGE_SIZE } from "@/lib/pagination";
 
 export default function AuditPage() {
-  const { data: logs = [], isLoading, isError, error, refetch } = useAuditLogs();
+  const [page, setPage] = useState(1);
+  const { data: logResponse, isLoading, isError } = useAuditLogs(page);
+  const logs = logResponse?.data ?? [];
+  const pageResult = logResponse?.meta
+    ? { items: logs, meta: logResponse.meta }
+    : getClientPage(logs, page, PAGE_SIZE);
 
   return (
     <div>
@@ -13,8 +20,8 @@ export default function AuditPage() {
       />
       <div className="p-6">
         {isLoading && !logs.length ? (
-          <TableSkeleton />
-        ) : !logs.length ? (
+          <TableSkeleton rows={PAGE_SIZE} cols={4} />
+        ) : !pageResult.items.length ? (
           <EmptyState title="No audit records" description="Your audit events will appear here." />
         ) : (
           <div className="overflow-hidden rounded-lg border bg-card">
@@ -28,7 +35,7 @@ export default function AuditPage() {
                 </TableRow>
               </TableHeader>
               <TableBody className="divide-y-[0.5px]">
-                {logs.map((l) => (
+                {pageResult.items.map((l) => (
                   <TableRow key={l.id}>
                     <TableCell className="px-3 py-3 font-medium">{l.action}</TableCell>
                     <TableCell className="px-3 py-3 text-muted-foreground">{l.entityType}</TableCell>
@@ -44,6 +51,7 @@ export default function AuditPage() {
             </Table>
           </div>
         )}
+        {!isLoading && pageResult.items.length > 0 && <ListPagination meta={pageResult.meta} onPageChange={setPage} />}
       </div>
     </div>
   );

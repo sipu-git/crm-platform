@@ -3,8 +3,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Mail, Phone, Trash2 } from "lucide-react";
-import { useContacts, useContactMutation } from "@/features/contacts/hooks/useContacts";
-import { PageHeader, EmptyState, TableSkeleton } from "@/components/ui-kit";
+import { useContactsPage, useContactMutation } from "@/features/contacts/hooks/useContacts";
+import { PageHeader, EmptyState, TableSkeleton, ListPagination } from "@/components/ui-kit";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -12,9 +12,15 @@ import {
 } from "@/components/ui/alert-dialog";
 import { formatFullName } from "@/hooks/use-format";
 import { useNavigate, useParams } from "react-router-dom";
+import { getClientPage, PAGE_SIZE } from "@/lib/pagination";
 
 export default function ContactsPage() {
-  const { data: contacts = [], isLoading: loading, isError } = useContacts();
+  const [page, setPage] = useState(1);
+  const { data: contactsResponse, isLoading: loading, isError } = useContactsPage(page);
+  const contacts = contactsResponse?.data ?? [];
+  const pageResult = contactsResponse?.meta
+    ? { items: contacts, meta: contactsResponse.meta }
+    : getClientPage(contacts, page, PAGE_SIZE);
   const { delete: deleteContact } = useContactMutation();
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const { tenantSlug = "" } = useParams<{ tenantSlug: string; leadId: string }>();
@@ -41,16 +47,16 @@ export default function ContactsPage() {
 
       <div className="p-6">
         {isError && <p role="alert" className="mb-3 text-sm text-destructive">Could not load contacts. Please try again.</p>}
-        {loading && !contacts.length && <TableSkeleton />}
+        {loading && !contacts.length && <TableSkeleton rows={PAGE_SIZE} cols={6} />}
 
-        {!loading && !contacts.length && (
+        {!loading && !pageResult.items.length && (
           <EmptyState
             title="No contacts yet"
             description="Contacts are created automatically when a lead comes in."
           />
         )}
 
-        {!!contacts.length && (
+        {!!pageResult.items.length && (
           <div className="overflow-hidden  rounded-md border-[0.5] bg-card">
             <div className="overflow-x-auto scroller-hide rounded-lg border bg-card">
               <Table className="w-full text-sm">
@@ -65,7 +71,7 @@ export default function ContactsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody className="divide-y-[0.5px]">
-                  {contacts.map((contact) => (
+                  {pageResult.items.map((contact) => (
                     <TableRow key={contact.id} className="hover:bg-muted/40">
                       <TableCell className="px-3 py-3 font-medium">
                         {formatFullName(contact.first_name, contact.last_name)}
@@ -112,6 +118,7 @@ export default function ContactsPage() {
             </div>
           </div>
         )}
+        {!loading && pageResult.items.length > 0 && <ListPagination meta={pageResult.meta} onPageChange={setPage} />}
       </div>
 
       <AlertDialog open={!!pendingDeleteId} onOpenChange={(open) => !open && setPendingDeleteId(null)}>

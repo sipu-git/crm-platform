@@ -16,12 +16,32 @@ export function useUsers(options?: { enabled: boolean }) {
   });
 }
 
+export function useUsersPage(page: number) {
+  const params = { page, limit: 5 };
+  return useQuery({
+    queryKey: [...usersKeys.lists(), params],
+    queryFn: () => userApi.listPage(params),
+    placeholderData: (previous) => previous,
+    ...cache,
+  });
+}
+
 export function useInvites(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: usersKeys.invites(),
     queryFn: userApi.listInvites,
     ...cache,
     enabled: options?.enabled ?? true,
+  });
+}
+
+export function useInvitesPage(page: number) {
+  const params = { page, limit: 5 };
+  return useQuery({
+    queryKey: [...usersKeys.invites(), params],
+    queryFn: () => userApi.listInvitesPage(params),
+    placeholderData: (previous) => previous,
+    ...cache,
   });
 }
 
