@@ -22,6 +22,7 @@ model Leads {
     communications Communications[]
     deal           Deal[]
     project        Project[]
+    enquiry        Enquiry? @relation("EnquiryLead")
 
     @@index([tenant_id])
     @@index([assigned_to])

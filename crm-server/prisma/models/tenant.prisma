@@ -16,6 +16,7 @@ model Tenant {
     audits         AuditLogs[]
     invoice        Invoice[]
     deviceToken    DeviceToken[]
+    enquiry        Enquiry[]
     project        Project[]
     emailAccount   EmailAccount[]
     invites        Invite[]

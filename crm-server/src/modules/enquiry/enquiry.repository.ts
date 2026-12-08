@@ -3,9 +3,10 @@ import { PrismaClientTx } from "../../shared/utils/prisma.types";
 import { EnquiryInput } from "./enquiry.schema";
 
 export const enquiryRepository = {
-    create(tx: PrismaClientTx, input: EnquiryInput) {
+    create(tx: PrismaClientTx, tenantId: string, input: EnquiryInput) {
         return tx.enquiry.create({
             data: {
+                tenant_id: tenantId,
                 company_name: input.company_name,
                 first_name: input.first_name,
                 last_name: input.last_name,
@@ -21,44 +22,36 @@ export const enquiryRepository = {
                 ...(input.budget ? { budget: input.budget } : {}),
                 ...(input.description ? { description: input.description } : {}),
             },
-        })
-    },
-
-    viewEnquiry(tx: PrismaClientTx) {
-        return tx.enquiry.findMany({
-            orderBy: { created_at: 'desc' },
         });
     },
 
-    findById(tx: PrismaClientTx, enquiryId: string) {
-        return tx.enquiry.findFirst({ where: { id: enquiryId } });
+    viewEnquiry(tx: PrismaClientTx, tenantId: string) {
+        return tx.enquiry.findMany({ where: { tenant_id: tenantId }, orderBy: { created_at: "desc" } });
+    },
+
+    findById(tx: PrismaClientTx, tenantId: string, enquiryId: string) {
+        return tx.enquiry.findFirst({ where: { id: enquiryId, tenant_id: tenantId } });
     },
 
     findUserInTenant(tx: PrismaClientTx, tenantId: string, userId: string) {
         return tx.user.findFirst({ where: { tenantId, id: userId } });
     },
 
-    markApproved(tx: PrismaClientTx, enquiryId: string) {
-        return tx.enquiry.update({
-            where: { id: enquiryId },
-            data: {
-                enquiryStatus: ProjectEnquiryStatus.APPROVED,
-                isApproved: true
-            },
+    markApproved(tx: PrismaClientTx, tenantId: string, enquiryId: string, leadId: string, expectedApproved: boolean, expectedLeadId: string | null = null) {
+        return tx.enquiry.updateMany({
+            where: { id: enquiryId, tenant_id: tenantId, lead_id: expectedLeadId, isApproved: expectedApproved },
+            data: { lead_id: leadId, enquiryStatus: ProjectEnquiryStatus.APPROVED, isApproved: true },
         });
     },
 
-    markRejected(tx: PrismaClientTx, enquiryId: string) {
-        return tx.enquiry.update({
-            where: { id: enquiryId },
-            data: {
-                enquiryStatus: ProjectEnquiryStatus.REJECTED,
-                isApproved: false
-            },
+    markRejected(tx: PrismaClientTx, tenantId: string, enquiryId: string) {
+        return tx.enquiry.updateMany({
+            where: { id: enquiryId, tenant_id: tenantId },
+            data: { enquiryStatus: ProjectEnquiryStatus.REJECTED, isApproved: false },
         });
     },
 
-    dropEnquiry(tx: PrismaClientTx, enquiryId: string) {
-        return tx.enquiry.delete({ where: { id: enquiryId } });
+    dropEnquiry(tx: PrismaClientTx, tenantId: string, enquiryId: string) {
+        return tx.enquiry.deleteMany({ where: { id: enquiryId, tenant_id: tenantId } });
     },
-}
+};

@@ -32,21 +32,6 @@ export const publicLeadService = {
             created_by: creator.id,
           },
         });
-        // Also create a project for the public lead
-        const { projectService } = await import('../projects/project.service.js');
-        await projectService.createProject({
-          tenantId: tenant.id,
-          companyId: company.id,
-          creatorId: creator.id,
-          leadId: lead.id,
-          contactId: contact.id,
-          data: {
-            company_name: input.company_name,
-            project_name: input.project_name ?? null,
-            source: 'WEBSITE',
-            project_type: (input.project_type as any) ?? null,
-          },
-        });
         return lead;
       });
     },

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ProjectType, Source } from '../../../generated/prisma/enums';
 
 export const enquirySchema = z.object({
+  tenantId: z.string().uuid(),
   company_name: z.string().trim().min(1).max(200),
   first_name: z.string().trim().min(1).max(150),
   last_name: z.string().trim().max(150).optional(),

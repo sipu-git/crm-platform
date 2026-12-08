@@ -12,7 +12,6 @@ import invoiceRoutes from './src/modules/invoice/module.routes.js';
 import notificationRoutes from './src/modules/notification/notification.routes.js';
 import auditRoutes from './src/modules/audit/audit.routes.js';
 import communicationRoutes from './src/modules/communications/communication.routes.js';
-import projectRoutes from './src/modules/projects/project.routes.js';
 import profileRoutes from './src/modules/profiles/profile.routes.js';
 import userRoutes from './src/modules/users/users.routes.js';
 import enquiryRoutes from './src/modules/enquiry/enquiry.routes.js';
@@ -69,7 +68,6 @@ export function createApp() {
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/audit', auditRoutes);
   app.use('/api/communications', communicationRoutes);
-  app.use('/api/project', projectRoutes);
   app.use('/api/profile', profileRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/enquiry', enquiryRoutes);
