@@ -103,7 +103,7 @@ export default function CompaniesPage() {
         )}
 
         {!!filtered.length && (
-          <div className="overflow-hidden bg-card">
+          <div className="overflow-hidden">
             <div className="overflow-x-auto scroller-hide rounded-lg border bg-card">
               <Table className="w-full text-sm">
                 <TableHeader className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
