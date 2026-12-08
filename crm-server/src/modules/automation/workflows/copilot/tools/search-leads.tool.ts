@@ -6,8 +6,13 @@ import type { AccessTokenPayload } from "../../../../../shared/utils/jwt.js";
 export function createLeadSearchTool(actor: AccessTokenPayload) {
   return tool(
     async ({ query, limit }) => {
-      const matches = await leadService.searchLeads(actor.tenantId, query.trim(), limit, actor);
-      const leads = matches.map((lead) => ({
+      const matches = await leadService.searchLeads(
+        actor.tenantId,
+        query.trim(),
+        { page: 1, limit },
+        actor,
+      );
+      const leads = matches.data.map((lead) => ({
         company: lead.company_name,
         project: lead.project_name,
         projectType: lead.project_type,
@@ -15,7 +20,7 @@ export function createLeadSearchTool(actor: AccessTokenPayload) {
         source: lead.source,
         createdAt: lead.created_At,
       }));
-      return JSON.stringify({ query, count: leads.length, leads });
+      return JSON.stringify({ query, count: matches.meta.total, leads });
     },
     {
       name: "search_leads",
