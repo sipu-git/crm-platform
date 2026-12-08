@@ -9,12 +9,12 @@ import { invoiceRepository } from "../repositories/invoice.repository";
 import { AccessTokenPayload } from "../../../shared/utils/jwt";
 
 export const invoiceService = {
-  async list(tenantId: string, user: AccessTokenPayload, status?: InvoiceStatus, dealId?: string) {
+  async list(tenantId: string, user: AccessTokenPayload, status?: InvoiceStatus, dealId?: string, page?: number, limit?: number) {
     const scopeKey = user.role === "CLIENT" ? user.companyId : user.userId;
-    const redisKey = `invoice-list-${tenantId}-${user.role}-${scopeKey}-${status ?? 'all'}-${dealId ?? 'all'}`;
+    const redisKey = `invoice-list-${tenantId}-${user.role}-${scopeKey}-${status ?? 'all'}-${dealId ?? 'all'}-p${page ?? 'all'}-l${limit ?? 'all'}`;
     return cacheQuery(redisKey, 200, async () => {
       const invoice = await prisma.$transaction(async (tx) => {
-        return invoiceRepository.findMany(tx, tenantId, user, status, dealId);
+        return invoiceRepository.findMany(tx, tenantId, user, status, dealId, page && limit ? { page, limit } : undefined);
       })
       return invoice;
     })
@@ -31,9 +31,9 @@ export const invoiceService = {
     })
   },
   
-  async viewOwnInvoice(tenantId: string, creator: string) {
+  async viewOwnInvoice(tenantId: string, creator: string, page?: number, limit?: number) {
     const invoice = await prisma.$transaction(async (tx) => {
-      return invoiceRepository.findOwnInvoice(tx, tenantId, creator);
+      return invoiceRepository.findOwnInvoice(tx, tenantId, creator, page && limit ? { page, limit } : undefined);
     })
     return invoice;
   },

@@ -56,6 +56,8 @@ export const listInvoicesQuerySchema = z.object({
     contactId: z.string().min(1).optional(),
     companyId: z.string().min(1).optional(),
     status: z.enum(InvoiceStatus).optional(),
+    page: z.coerce.number().int().min(1).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
 });
 
 export type CreateInvoiceInput = z.infer<typeof createInvoiceSchema>;

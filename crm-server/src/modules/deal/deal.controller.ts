@@ -3,6 +3,7 @@ import { dealService } from './deal.service.js';
 import { ApiError } from '../../shared/utils/ApiError.js';
 import { successResponse } from '../../shared/utils/ApiResponse.js';
 import { moveStageSchema } from './deal.schema.js';
+import { z } from 'zod';
 
 function getId(req: Request): string {
   const { id } = req.params;
@@ -13,7 +14,12 @@ function getId(req: Request): string {
 export const dealController = {
   async list(req: Request, res: Response) {
     if (!req.auth) throw ApiError.unauthorized('Not authenticated');
-    const deals = await dealService.list(req.auth.tenantId, req.auth.userId);
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const pagination = hasPagination ? z.object({
+      page: z.coerce.number().int().min(1).default(1),
+      limit: z.coerce.number().int().min(1).max(100).default(5),
+    }).parse(req.query) : undefined;
+    const deals = await dealService.list(req.auth.tenantId, req.auth.userId, pagination);
     return res.status(200).json(successResponse("Deal records fetched successfully", deals))
   },
 

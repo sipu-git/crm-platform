@@ -14,7 +14,9 @@ export const invoiceController = {
   async list(req: Request, res: Response) {
     const parsed = listInvoicesQuerySchema.parse(req.query);
     if (!req.auth) throw ApiError.unauthorized('Not authenticated');
-    const invoices = await invoiceService.list(req.auth.tenantId, req.auth, parsed.status, parsed.dealId);
+    const invoices = await invoiceService.list(req.auth.tenantId, req.auth, parsed.status, parsed.dealId,
+      parsed.page === undefined && parsed.limit === undefined ? undefined : parsed.page ?? 1,
+      parsed.page === undefined && parsed.limit === undefined ? undefined : parsed.limit ?? 5);
     return res.status(200).json(successResponse("Invoices fetched successfully!", invoices));
   },
 
@@ -25,7 +27,10 @@ export const invoiceController = {
   },
   async viewOwnInvoice(req: Request, res: Response) {
     if (!req.auth) throw ApiError.unauthorized('Not authenticated');
-    const invoice = await invoiceService.viewOwnInvoice(req.auth.tenantId, req.auth.userId!);
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    const page = hasPagination ? Math.max(1, Number(req.query.page) || 1) : undefined;
+    const limit = hasPagination ? Math.min(100, Math.max(1, Number(req.query.limit) || 5)) : undefined;
+    const invoice = await invoiceService.viewOwnInvoice(req.auth.tenantId, req.auth.userId!, page, limit);
     return res.status(200).json(successResponse("Invoice fetched successfully!", invoice));
   },
   async modifyInvoice(req: Request, res: Response) {

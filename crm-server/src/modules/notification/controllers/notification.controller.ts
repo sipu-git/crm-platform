@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { notificationService } from '../services/notification.service';
+import { z } from 'zod';
 
 export const notificationController = {
   async listUnread(req: Request, res: Response) {
@@ -9,6 +10,11 @@ export const notificationController = {
 
   async listAll(req: Request, res: Response) {
     const { limit, cursor } = req.query;
+    const hasPagination = req.query.page !== undefined;
+    const pagination = hasPagination ? z.object({
+      page: z.coerce.number().int().min(1).default(1),
+      limit: z.coerce.number().int().min(1).max(100).default(5),
+    }).parse(req.query) : undefined;
 
     const notifications = await notificationService.getAllNotifications(
       req.tenantId!,
@@ -16,6 +22,7 @@ export const notificationController = {
       {
         limit: limit ? Number(limit) : undefined,
         cursor: typeof cursor === "string" ? cursor : undefined,
+        ...pagination,
       }
     );
     res.json(notifications);

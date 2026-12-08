@@ -16,8 +16,8 @@ export const enquiryService = {
       return enquiryRepository.create(tx, tenant.id, input);
     });
   },
-  async listEnquiry(tenantId: string) {
-    return prisma.$transaction((tx) => enquiryRepository.viewEnquiry(tx, tenantId));
+  async listEnquiry(tenantId: string, page = 1, limit = 5, search?: string, status?: string) {
+    return prisma.$transaction((tx) => enquiryRepository.viewEnquiry(tx, tenantId, page, limit, search, status));
   },
   async findById(tenantId: string, id: string) {
     return prisma.$transaction((tx) => enquiryRepository.findById(tx, tenantId, id));

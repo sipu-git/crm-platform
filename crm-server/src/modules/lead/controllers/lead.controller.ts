@@ -48,7 +48,7 @@ export const leadController = {
 
   async searchLeads(req: Request, res: Response) {
     const parsed = searchLeadsQuerySchema.parse(req.query);
-    const result = await leadService.searchLeads(req.tenantId!, parsed.query, parsed.limit, req.auth!);
+    const result = await leadService.searchLeads(req.tenantId!, parsed.query, parsed, req.auth!);
     return res.status(200).json(successResponse("Leads fetched successfully!", result));
   },
 

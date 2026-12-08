@@ -56,7 +56,7 @@ export const leadsRepository = {
   },
 
  async findMany(tx: PrismaClientTx,tenantId: string,filters: LeadFilters,
-  user?: AccessTokenPayload,{ page = 1, limit = 8 }: PaginationParams = {}) {
+  user?: AccessTokenPayload,{ page = 1, limit = 5 }: PaginationParams = {}) {
   const take = Math.min(Math.max(limit, 1), 100);
   const currentPage = Math.max(page, 1);
   const skip = (currentPage - 1) * take;
@@ -97,21 +97,26 @@ export const leadsRepository = {
   };
 },
 
-  search(tx: PrismaClientTx, tenantId: string, query: string, limit: number, user?: AccessTokenPayload) {
-    return tx.leads.findMany({
-      where: {
+  async search(tx: PrismaClientTx, tenantId: string, query: string, pagination: { page: number; limit: number; status?: string }, user?: AccessTokenPayload) {
+    const where: Prisma.LeadsWhereInput = {
         tenant_id: tenantId,
         ...accessScope(user),
+        ...(pagination.status ? { status: pagination.status as any } : {}),
         OR: [
           { company_name: { contains: query, mode: "insensitive" } },
           { project_name: { contains: query, mode: "insensitive" } },
           { contact: { is: { OR: [{ first_name: { contains: query, mode: "insensitive" } }, { last_name: { contains: query, mode: "insensitive" } }, { email: { contains: query, mode: "insensitive" } }] } } },
         ],
-      },
+      };
+    const skip = (pagination.page - 1) * pagination.limit;
+    const [data, total] = await Promise.all([tx.leads.findMany({
+      where,
       include: { company: true, contact: true, assignee: true },
-      take: limit,
+      skip,
+      take: pagination.limit,
       orderBy: { created_At: "desc" },
-    });
+    }), tx.leads.count({ where })]);
+    return { data, meta: { total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit), hasNextPage: skip + data.length < total, hasPrevPage: pagination.page > 1 } };
   },
 
   markConverted(tx: PrismaClientTx, tenantId: string, id: string, contactId: string) {

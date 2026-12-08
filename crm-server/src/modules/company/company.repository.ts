@@ -3,7 +3,7 @@ import { PrismaClientTx } from "../../shared/utils/prisma.types.js";
 import { PaginationParams } from "./company.types.js";
 
 export const companyRepository = {
-    async findManyCompanies(tx: PrismaClientTx, tenantId: string, { page = 1, limit = 8, search }: PaginationParams,
+    async findManyCompanies(tx: PrismaClientTx, tenantId: string, { page = 1, limit = 5, search, industry }: PaginationParams,
         ownCompanyId?: string) {
         const take = Math.min(Math.max(limit, 1), 100);
         const current = Math.max(page, 1);
@@ -12,9 +12,13 @@ export const companyRepository = {
         const where: Prisma.CompanyWhereInput = {
             tenant_id: tenantId,
             ...(ownCompanyId ? { id: { not: ownCompanyId } } : {}),
-            ...(search && {
-                name: { contains: search, mode: "insensitive" },
-            }),
+            ...(search ? { OR: [
+                { name: { contains: search, mode: "insensitive" } },
+                { website: { contains: search, mode: "insensitive" } },
+                { city: { contains: search, mode: "insensitive" } },
+                { country: { contains: search, mode: "insensitive" } },
+            ] } : {}),
+            ...(industry ? { industry: { equals: industry, mode: "insensitive" } } : {}),
         };
         const [data, total] = await Promise.all([
             tx.company.findMany({

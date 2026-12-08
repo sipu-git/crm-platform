@@ -7,9 +7,13 @@ export const dealRepository = {
     return tx.deal.findFirst({ where: { tenant_id: tenantId, lead_id: leadId } });
   },
 
-  async findMany(tx: PrismaClientTx, tenantId: string, ownerId?: string) {
-    const deals = await tx.deal.findMany({
-      where: { tenant_id: tenantId, ...(ownerId ? { owner_id: ownerId } : {}) },
+  async findMany(tx: PrismaClientTx, tenantId: string, ownerId?: string, pagination?: { page: number; limit: number }) {
+    const where = { tenant_id: tenantId, ...(ownerId ? { owner_id: ownerId } : {}) };
+    const skip = pagination ? (pagination.page - 1) * pagination.limit : undefined;
+    const [deals, total] = await Promise.all([
+    tx.deal.findMany({
+      where,
+      ...(pagination ? { skip, take: pagination.limit } : {}),
       include: {
         contact: true,
         pipeline: true,
@@ -27,7 +31,9 @@ export const dealRepository = {
       orderBy: {
         created_at: "desc",
       },
-    });
+    }),
+    pagination ? tx.deal.count({ where }) : Promise.resolve(0),
+    ]);
 
     for (const deal of deals) {
       if (Number(deal.amount) === 0 && deal.lead_id) {
@@ -42,7 +48,8 @@ export const dealRepository = {
       }
     }
 
-    return deals;
+    if (!pagination) return deals;
+    return { data: deals, meta: { total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit), hasNextPage: skip! + deals.length < total, hasPrevPage: pagination.page > 1 } };
   },
 
   async findById(tx: PrismaClientTx, tenantId: string, id: string) {

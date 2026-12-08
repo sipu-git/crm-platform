@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { enquiryService } from './enquiry.service.js';
 import { successResponse } from '../../shared/utils/ApiResponse.js';
 import { ApiError } from '../../shared/utils/ApiError.js';
+import { z } from 'zod';
 
 export const enquiryController = {
   async createEnquiry(req: Request, res: Response) {
@@ -10,7 +11,13 @@ export const enquiryController = {
   },
 
   async list(req: Request, res: Response) {
-    const enquiries = await enquiryService.listEnquiry(req.auth!.tenantId);
+    const { page, limit, search, status } = z.object({
+      page: z.coerce.number().int().min(1).default(1),
+      limit: z.coerce.number().int().min(1).max(100).default(5),
+      search: z.string().trim().optional(),
+      status: z.enum(["PENDING", "IN_REVIEW", "APPROVED", "REJECTED"]).optional(),
+    }).parse(req.query);
+    const enquiries = await enquiryService.listEnquiry(req.auth!.tenantId, page, limit, search, status);
     return res.status(200).json(successResponse('Enquiries found', enquiries));
   },
 

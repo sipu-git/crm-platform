@@ -6,11 +6,11 @@ import type { CreateContactInput, UpdateContactInput } from './contact.schema.js
 import redisService from '../../shared/redis/caching.js';
 
 export const contactService = {
-  async list(tenantId: string) {
-    let redisKey = `contact-list-${tenantId}`;
+  async list(tenantId: string, pagination: { page: number; limit: number }) {
+    const redisKey = `contact-list-${tenantId}-p${pagination.page}-l${pagination.limit}`;
     return cacheQuery(redisKey, 500, async () => {
       const contact = await prisma.$transaction(async (tx) => {
-        return contactsRepository.findMany(tx, tenantId);
+        return contactsRepository.findMany(tx, tenantId, pagination);
       });
       if (!contact) throw ApiError.notFound('No contacts found');
       return contact;

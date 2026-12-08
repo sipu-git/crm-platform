@@ -21,11 +21,11 @@ export const dealService = {
     })
   },
 
-  async list(tenantId: string, ownerId: string) {
-    const cacheKey = `deal-list-${tenantId}-${ownerId}`;
+  async list(tenantId: string, ownerId: string, pagination?: { page: number; limit: number }) {
+    const cacheKey = `deal-list-${tenantId}-${ownerId}-p${pagination?.page ?? "all"}-l${pagination?.limit ?? "all"}`;
     return cacheQuery(cacheKey, 200, async () => {
       const deal = await prisma.$transaction(async (tx) => {
-        return dealRepository.findMany(tx, tenantId, ownerId);
+        return dealRepository.findMany(tx, tenantId, ownerId, pagination);
       })
       if (!deal) throw ApiError.notFound("Deal not found");
       return deal;

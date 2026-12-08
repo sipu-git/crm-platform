@@ -25,8 +25,24 @@ export const enquiryRepository = {
         });
     },
 
-    viewEnquiry(tx: PrismaClientTx, tenantId: string) {
-        return tx.enquiry.findMany({ where: { tenant_id: tenantId }, orderBy: { created_at: "desc" } });
+    async viewEnquiry(tx: PrismaClientTx, tenantId: string, page: number, limit: number, search?: string, status?: string) {
+        const where = {
+            tenant_id: tenantId,
+            ...(status ? { enquiryStatus: status as any } : {}),
+            ...(search ? { OR: [
+                { company_name: { contains: search, mode: "insensitive" as const } },
+                { first_name: { contains: search, mode: "insensitive" as const } },
+                { last_name: { contains: search, mode: "insensitive" as const } },
+                { email: { contains: search, mode: "insensitive" as const } },
+                { project_name: { contains: search, mode: "insensitive" as const } },
+            ] } : {}),
+        };
+        const skip = (page - 1) * limit;
+        const [data, total] = await Promise.all([
+            tx.enquiry.findMany({ where, skip, take: limit, orderBy: [{ created_at: "desc" }, { id: "desc" }] }),
+            tx.enquiry.count({ where }),
+        ]);
+        return { data, meta: { total, page, limit, totalPages: Math.ceil(total / limit), hasNextPage: skip + data.length < total, hasPrevPage: page > 1 } };
     },
 
     findById(tx: PrismaClientTx, tenantId: string, enquiryId: string) {

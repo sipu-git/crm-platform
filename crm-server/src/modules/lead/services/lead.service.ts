@@ -372,9 +372,9 @@ export const leadService = {
     return lead;
   },
 
-  async searchLeads(tenantId: string, query: string, limit: number, user: AccessTokenPayload) {
+  async searchLeads(tenantId: string, query: string, pagination: { page: number; limit: number; status?: string }, user: AccessTokenPayload) {
     const leads = await prisma.$transaction(async (tx) => {
-      return leadsRepository.search(tx, tenantId, query, limit, user);
+      return leadsRepository.search(tx, tenantId, query, pagination, user);
     })
     return leads;
   },

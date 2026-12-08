@@ -36,17 +36,20 @@ export const contactsRepository = {
     });
   },
 
-  findMany(tx: PrismaClientTx, tenantId: string) {
-    return tx.contacts.findMany({
-      where: { tenant_id: tenantId },
-      include: {
-        lead: true,
-        _count: {
-          select: { lead: true },
-        },
-      },
-      orderBy: { created_at: "desc" },
-    });
+  async findMany(tx: PrismaClientTx, tenantId: string, { page, limit }: { page: number; limit: number }) {
+    const skip = (page - 1) * limit;
+    const where = { tenant_id: tenantId };
+    const [data, total] = await Promise.all([
+      tx.contacts.findMany({
+        where,
+        skip,
+        take: limit,
+        include: { lead: true, _count: { select: { lead: true } } },
+        orderBy: [{ created_at: "desc" }, { id: "desc" }],
+      }),
+      tx.contacts.count({ where }),
+    ]);
+    return { data, meta: { total, page, limit, totalPages: Math.ceil(total / limit), hasNextPage: skip + data.length < total, hasPrevPage: page > 1 } };
   },
 
   autoFillByEmail(tx:PrismaClientTx,tenantId:string,email:string) {

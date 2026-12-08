@@ -9,22 +9,24 @@ import { invoiceItemsRepository } from "./invoice-items.repository";
 
 export const invoiceRepository = {
   findMany(tx: PrismaClientTx, tenantId: string, user: AccessTokenPayload,
-    status?: InvoiceStatus, dealId?: string
+    status?: InvoiceStatus, dealId?: string, pagination?: { page: number; limit: number }
   ) {
     const ownershipFilter = buildOwnershipFilter(user, "invoices");
-    return tx.invoice.findMany({
-      where: {
+    const where = {
         tenant_id: tenantId,
         ...ownershipFilter,
         ...(status ? { status } : {}),
         ...(dealId ? { deal_id: dealId } : {}),
-      },
-      orderBy: { created_at: "desc" },
-      include: { deal: true, items: true },
-    });
+      };
+    if (!pagination) return tx.invoice.findMany({ where, orderBy: { created_at: "desc" }, include: { deal: true, items: true } });
+    const skip = (pagination.page - 1) * pagination.limit;
+    return Promise.all([
+      tx.invoice.findMany({ where, skip, take: pagination.limit, orderBy: { created_at: "desc" }, include: { deal: true, items: true } }),
+      tx.invoice.count({ where }),
+    ]).then(([data, total]) => ({ data, meta: { total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit), hasNextPage: skip + data.length < total, hasPrevPage: pagination.page > 1 } }));
   },
   
-  async findOwnInvoice(tx: PrismaClientTx, tenantId: string, userId: string) {
+  async findOwnInvoice(tx: PrismaClientTx, tenantId: string, userId: string, pagination?: { page: number; limit: number }) {
     const user = await tx.user.findFirst({
       where: { id: userId },
       select: { email: true, company_id: true },
@@ -40,13 +42,17 @@ export const invoiceRepository = {
     }
     conditions.push({ project: { members: { some: { user_id: userId, tenant_id: tenantId } } } });
 
-    return tx.invoice.findMany({
-      where: {
+    const where = {
         tenant_id: tenantId,
         OR: conditions,
-      },
-      include: { deal: true, items: true },
-    });
+      };
+    if (!pagination) return tx.invoice.findMany({ where, include: { deal: true, items: true } });
+    const skip = (pagination.page - 1) * pagination.limit;
+    const [data, total] = await Promise.all([
+      tx.invoice.findMany({ where, skip, take: pagination.limit, orderBy: { created_at: "desc" }, include: { deal: true, items: true } }),
+      tx.invoice.count({ where }),
+    ]);
+    return { data, meta: { total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit), hasNextPage: skip + data.length < total, hasPrevPage: pagination.page > 1 } };
   },
 
   async findById(tx: PrismaClientTx, tenantId: string, id: string, dealId?: string, user?: AccessTokenPayload) {

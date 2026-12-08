@@ -13,14 +13,20 @@ const USER_LIST_SELECT = {
 } as const;
 
 export const userService = {
-    async list(tenantId: string) {
-        const users = await prisma.user.findMany({
-            where: { tenantId },
+    async list(tenantId: string, pagination?: { page: number; limit: number }) {
+        const where = { tenantId };
+        const skip = pagination ? (pagination.page - 1) * pagination.limit : undefined;
+        const [users, total] = await Promise.all([
+        prisma.user.findMany({
+            where,
+            ...(pagination ? { skip, take: pagination.limit } : {}),
             select: USER_LIST_SELECT,
             orderBy: { createdAt: 'asc' },
-        });
+        }),
+        pagination ? prisma.user.count({ where }) : Promise.resolve(0),
+        ]);
 
-        return Promise.all(
+        const data = await Promise.all(
             users.map(async (u) => {
                 const profilePicUrl = u.profilePic ? await generateImageUrl(u.profilePic) : null;
                 return {
@@ -30,11 +36,17 @@ export const userService = {
                 };
             })
         );
+        if (!pagination) return data;
+        return { data, meta: { total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit), hasNextPage: skip! + data.length < total, hasPrevPage: pagination.page > 1 } };
     },
 
-    async listInvites(tenantId: string) {
-        return prisma.invite.findMany({
-            where: { tenant_id: tenantId, status: 'PENDING' },
+    async listInvites(tenantId: string, pagination?: { page: number; limit: number }) {
+        const where = { tenant_id: tenantId, status: 'PENDING' as const };
+        const skip = pagination ? (pagination.page - 1) * pagination.limit : undefined;
+        const [invites, total] = await Promise.all([
+        prisma.invite.findMany({
+            where,
+            ...(pagination ? { skip, take: pagination.limit } : {}),
             select: {
                 id: true,
                 email: true,
@@ -44,7 +56,11 @@ export const userService = {
                 created_at: true,
             },
             orderBy: { created_at: 'asc' },
-        });
+        }),
+        pagination ? prisma.invite.count({ where }) : Promise.resolve(0),
+        ]);
+        if (!pagination) return invites;
+        return { data: invites, meta: { total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit), hasNextPage: skip! + invites.length < total, hasPrevPage: pagination.page > 1 } };
     },
     // Resend an invitation email
     async resendInvite(tenantId: string, inviteId: string) {

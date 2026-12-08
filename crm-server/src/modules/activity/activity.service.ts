@@ -73,7 +73,7 @@ export const activityService = {
   },
 
 
-  async viewOwnActivities(tenantId: string, userId: string) {
-    return activityRepository.viewOwnActivities(tenantId, userId);
+  async viewOwnActivities(tenantId: string, userId: string, pagination?: { page: number; limit: number }) {
+    return activityRepository.viewOwnActivities(tenantId, userId, pagination);
   },
 };

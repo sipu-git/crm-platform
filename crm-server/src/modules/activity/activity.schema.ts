@@ -28,6 +28,8 @@ export const listActivitiesQuerySchema = z.object({
   dealId: z.string().min(1).optional(),
   contactId: z.string().min(1).optional(),
   companyId: z.string().min(1).optional(),
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
 });
 
 export type CreateActivityInput = z.infer<typeof createActivitySchema>;

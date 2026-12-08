@@ -17,17 +17,25 @@ function accessScope(user?: AccessTokenPayload) {
 
 export const activityRepository = {
   findMany(tenantId: string, query: ListActivitiesQuery = {}, user?: AccessTokenPayload) {
-    return prisma.activities.findMany({
-      where: {
+    const where = {
         tenant_id: tenantId,
         ...accessScope(user),
         ...(query.dealId ? { deal_id: query.dealId } : {}),
         ...(query.contactId ? { contact_id: query.contactId } : {}),
         ...(query.companyId ? { company_id: query.companyId } : {}),
-      },
+      };
+    if (!query.page && !query.limit) return prisma.activities.findMany({
+      where,
       include: { assignee: true },
       orderBy: { created_at: "desc" },
     });
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 5;
+    const skip = (page - 1) * limit;
+    return Promise.all([
+      prisma.activities.findMany({ where, skip, take: limit, include: { assignee: true }, orderBy: { created_at: "desc" } }),
+      prisma.activities.count({ where }),
+    ]).then(([data, total]) => ({ data, meta: { total, page, limit, totalPages: Math.ceil(total / limit), hasNextPage: skip + data.length < total, hasPrevPage: page > 1 } }));
   },
 
   findById(tenantId: string, id: string, user?: AccessTokenPayload) {
@@ -84,18 +92,20 @@ export const activityRepository = {
     });
   },
 
-  viewOwnActivities(tenantId: string, userId: string) {
-    return prisma.activities.findMany({
-      where: {
+  viewOwnActivities(tenantId: string, userId: string, pagination?: { page: number; limit: number }) {
+    const where = {
         tenant_id: tenantId,
         OR: [
           { assignee: { userId: userId } },
           { created_by: userId },
         ],
-      },
-      include: { assignee: true },
-      orderBy: { created_at: "desc" },
-    });
+      };
+    if (!pagination) return prisma.activities.findMany({ where, include: { assignee: true }, orderBy: { created_at: "desc" } });
+    const skip = (pagination.page - 1) * pagination.limit;
+    return Promise.all([
+      prisma.activities.findMany({ where, skip, take: pagination.limit, include: { assignee: true }, orderBy: { created_at: "desc" } }),
+      prisma.activities.count({ where }),
+    ]).then(([data, total]) => ({ data, meta: { total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit), hasNextPage: skip + data.length < total, hasPrevPage: pagination.page > 1 } }));
   },
   delete(tenantId: string, id: string) {
     return prisma.activities.delete({

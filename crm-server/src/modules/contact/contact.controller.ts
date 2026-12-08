@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { contactService } from './contact.service.js';
-import { createContactSchema, updateContactSchema } from './contact.schema.js';
+import { createContactSchema, updateContactSchema, listContactsQuerySchema } from './contact.schema.js';
 import { ApiError } from '../../shared/utils/ApiError.js';
 
 function getId(req: Request): string {
@@ -11,8 +11,9 @@ function getId(req: Request): string {
 
 export const contactController = {
   async list(req: Request, res: Response) {
-    const contacts = await contactService.list(req.tenantId!);
-    res.json(contacts);
+    const pagination = listContactsQuerySchema.parse(req.query);
+    const contacts = await contactService.list(req.tenantId!, pagination);
+    res.json({ data: contacts });
   },
 
   async getById(req: Request, res: Response) {

@@ -35,7 +35,7 @@ export const notificationService = {
     return notificationRepository.findUnread(tenantId, userId);
   },
 
-  async getAllNotifications(tenantId: string, userId: string, options?: { limit?: number; cursor?: string }) {
+  async getAllNotifications(tenantId: string, userId: string, options?: { limit?: number; cursor?: string; page?: number }) {
     return notificationRepository.findMany(tenantId, userId, options);
   },
 

@@ -19,9 +19,18 @@ export const notificationRepository = {
     });
   },
 
-  findMany(tenantId: string, userId: string, options: { limit?: number; cursor?: string } = {}) {
+  findMany(tenantId: string, userId: string, options: { limit?: number; cursor?: string; page?: number } = {}) {
+    const where = { tenant_id: tenantId, recipient_id: userId };
+    if (options.page) {
+      const limit = options.limit ?? 5;
+      const skip = (options.page - 1) * limit;
+      return Promise.all([
+        prisma.notification.findMany({ where, skip, take: limit, orderBy: [{ created_at: "desc" }, { id: "desc" }] }),
+        prisma.notification.count({ where }),
+      ]).then(([data, total]) => ({ data, meta: { total, page: options.page!, limit, totalPages: Math.ceil(total / limit), hasNextPage: skip + data.length < total, hasPrevPage: options.page! > 1 } }));
+    }
     return prisma.notification.findMany({
-      where: { tenant_id: tenantId, recipient_id: userId },
+      where,
       orderBy: { created_at: "desc" },
       take: options.limit ?? 50,
       ...(options.cursor && {

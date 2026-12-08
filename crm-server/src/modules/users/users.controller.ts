@@ -3,10 +3,16 @@ import { userService } from './users.service.js';
 import { acceptInviteSchema, inviteUserSchema, searchPeopleSchema, updateRoleSchema } from './users.schema.js';
 import { successResponse } from '../../shared/utils/ApiResponse.js';
 import { ApiError } from '../../shared/utils/ApiError.js';
+import { z } from 'zod';
 
 export const userController = {
     async list(req: Request, res: Response) {
-        const users = await userService.list(req.auth!.tenantId);
+        const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+        const params = hasPagination ? z.object({
+            page: z.coerce.number().int().min(1).default(1),
+            limit: z.coerce.number().int().min(1).max(100).default(5),
+        }).parse(req.query) : undefined;
+        const users = await userService.list(req.auth!.tenantId, params);
         return res.status(200).json(successResponse('Users fetched', users));
     },
 
@@ -55,7 +61,12 @@ export const userController = {
     },
 
     async listInvites(req: Request, res: Response) {
-        const invites = await userService.listInvites(req.auth!.tenantId);
+        const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+        const params = hasPagination ? z.object({
+            page: z.coerce.number().int().min(1).default(1),
+            limit: z.coerce.number().int().min(1).max(100).default(5),
+        }).parse(req.query) : undefined;
+        const invites = await userService.listInvites(req.auth!.tenantId, params);
         return res.status(200).json(successResponse('Invitations fetched', invites));
     },
 

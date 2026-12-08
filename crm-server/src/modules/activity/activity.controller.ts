@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { activityService } from "./activity.service.js";
 import { createActivitySchema, updateActivitySchema, listActivitiesQuerySchema } from "./activity.schema.js";
 import { successResponse } from "../../shared/utils/ApiResponse.js";
+import { z } from "zod";
 
 export const activityController = {
   async list(req: Request, res: Response) {
@@ -45,7 +46,12 @@ export const activityController = {
   },
 
   async getOwnActivities(req: Request, res: Response) {
-  const response = await activityService.viewOwnActivities(req.auth?.tenantId!, req.auth?.userId!);
+  const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+  const pagination = hasPagination ? z.object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(5),
+  }).parse(req.query) : undefined;
+  const response = await activityService.viewOwnActivities(req.auth?.tenantId!, req.auth?.userId!, pagination);
   return res.status(200).json(successResponse("Own activities fetched successfully!", response));
   },
 

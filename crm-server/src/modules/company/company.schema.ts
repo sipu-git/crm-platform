@@ -52,7 +52,7 @@ export const filterCompanySchema = z.object({
   size: z.enum(CompanySize).optional(),
   company_status: z.enum(CompanyStatus).optional(),
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+  limit: z.coerce.number().int().min(1).max(100).default(5),
 });
 
 export const idParamSchema = z.object({
