@@ -210,7 +210,7 @@ function SectionCard({
     children: React.ReactNode;
 }) {
     return (
-        <div className={`rounded-xl border bg-card shadow-xs transition-all ${editing ? "ring-2 ring-primary/40 border-primary/50" : "border-border/70 hover:border-border"}`}>
+        <div className={`rounded-xl border bg-card transition-colors ${editing ? "ring-2 ring-primary/40 border-primary/50" : "border-border/70 hover:border-border"}`}>
             <div className="flex items-center justify-between border-b border-border/60 px-6 py-4">
                 <div className="flex items-center gap-3">
                     <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary">
@@ -378,7 +378,7 @@ export default function OwnCompany() {
             {/* Header */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/60 pb-5">
                 <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground font-bold text-base shadow-sm">
+                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-border/70 bg-primary text-primary-foreground font-bold text-base">
                         {initials}
                     </div>
                     <div className="min-w-0 space-y-0.5">
@@ -419,7 +419,7 @@ export default function OwnCompany() {
                     { label: "PAN Number", value: company.pan_number },
                     { label: "Associated Leads", value: `${leadsCount} Accounts` },
                 ].map((tile) => (
-                    <div key={tile.label} className="rounded-xl border border-border/70 bg-card p-3.5 shadow-xs">
+                    <div key={tile.label} className="rounded-xl border border-border/70 bg-card p-3.5">
                         <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{tile.label}</p>
                         <p className="text-xs font-bold font-mono text-foreground mt-1 truncate">
                             {tile.value || <span className="text-muted-foreground/60 font-normal font-sans">—</span>}

@@ -5,7 +5,7 @@ function KpiCardsSkeleton() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
       {Array.from({ length: 5 }).map((_, index) => (
-        <div key={index} className="space-y-4 rounded-2xl border bg-card p-4 shadow-sm">
+        <div key={index} className="space-y-4 rounded-2xl border border-border/70 bg-card p-4">
           <div className="flex items-center justify-between">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-9 w-9 rounded-lg" />
@@ -21,11 +21,11 @@ function KpiCardsSkeleton() {
 function ChartsSkeleton() {
   return (
     <div className="grid gap-4 lg:grid-cols-5">
-      <div className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm lg:col-span-2">
+      <div className="space-y-4 rounded-2xl border border-border/70 bg-card p-5 lg:col-span-2">
         <Skeleton className="h-5 w-36" />
         <Skeleton className="h-[220px] w-full rounded-lg" />
       </div>
-      <div className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm lg:col-span-3">
+      <div className="space-y-4 rounded-2xl border border-border/70 bg-card p-5 lg:col-span-3">
         <Skeleton className="h-5 w-52" />
         <Skeleton className="h-[220px] w-full rounded-lg" />
       </div>
@@ -35,7 +35,7 @@ function ChartsSkeleton() {
 
 function EnquiriesTableSkeleton() {
   return (
-    <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+    <section className="overflow-hidden rounded-2xl border border-border/70 bg-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4">
         <div className="flex flex-wrap items-center gap-2">
           <Skeleton className="h-10 w-[280px] max-w-full" />

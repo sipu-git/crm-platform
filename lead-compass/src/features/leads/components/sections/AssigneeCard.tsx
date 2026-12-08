@@ -15,7 +15,7 @@ export const AssigneeCard = memo(function AssigneeCard({
     const initials = assignee?.full_name?.split(" ").map((p) => p[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
 
     return (
-        <Card className="overflow-hidden border-border/60 shadow-sm bg-card">
+        <Card className="overflow-hidden border-border/60  bg-card">
             <CardHeader className="flex flex-row items-center justify-between gap-3 px-5 pb-2 pt-5">
                 <CardTitle className="flex items-center gap-2 text-sm font-semibold">
                     <UserCog className="h-4 w-4 text-primary" />

@@ -36,8 +36,8 @@ export function MessageBubble({item,leadFirstName}: {
         className={cn(
           "max-w-[90%] rounded-md px-3.5 py-2.5 text-sm sm:max-w-[70%]",
           outbound
-            ? "rounded-br-sm border border-primary/25 bg-foreground text-background shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)] backdrop-blur-xl backdrop-saturate-150 dark:bg-primary/15 dark:text-foreground dark:backdrop-brightness-50"
-            : "rounded-bl-sm border bg-card/70 text-card-foreground shadow-sm backdrop-blur-md",
+            ? "rounded-br-sm border border-primary/25 bg-foreground text-background  backdrop-blur-xl backdrop-saturate-150 dark:bg-primary/15 dark:text-foreground dark:backdrop-brightness-50"
+            : "rounded-bl-sm border bg-card/70 text-card-foreground  backdrop-blur-md",
           outbound && item.status === "FAILED" && "ring-1 dark:ring-foreground/10",
         )}
       >

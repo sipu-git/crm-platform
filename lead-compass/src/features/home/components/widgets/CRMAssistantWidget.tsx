@@ -15,11 +15,11 @@ export const CRMAssistantWidget = React.memo(function CRMAssistantWidget({
   ];
 
   return (
-    <Card className="relative h-full overflow-hidden border-primary/20 bg-gradient-to-br from-primary/[0.08] via-card to-card shadow-sm">
+    <Card className="relative h-full overflow-hidden border-border/70 bg-muted">
       <div className="pointer-events-none absolute -right-7 -top-10 h-32 w-32 rounded-full bg-primary/10 blur-2xl" />
       <CardHeader className="relative pb-3">
         <div className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+          <span className="grid h-9 w-9 place-items-center rounded-xl border border-border/70 bg-primary text-primary-foreground">
             <Sparkles className="h-4 w-4" />
           </span>
           <div>

@@ -112,7 +112,7 @@ export default function AcceptInvitePage() {
   return (
     <AuthLayout title="Accept invitation" subtitle={`Join ${inviteDetails.tenant_name} on ClearView.`}>
       {/* Read-Only Pre-filled Invitation Details Card */}
-      <div className="rounded-xl border bg-card/60 p-4 space-y-3 shadow-xs">
+      <div className="rounded-xl border border-border/70 bg-card/60 p-4 space-y-3">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground pb-2 border-b">
           <Building2 className="h-3.5 w-3.5 text-primary" />
           <span>{inviteDetails.tenant_name} Workspace</span>

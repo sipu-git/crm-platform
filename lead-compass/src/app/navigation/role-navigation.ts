@@ -6,7 +6,6 @@ import {
   Calendar,
   ContactRound,
   FileText,
-  FolderKanban,
   House,
   Kanban,
   ListTodo,
@@ -67,7 +66,6 @@ const adminNavigation: readonly NavigationGroup[] = [
     items: [
       { to: "activities", label: "Activities", icon: ListTodo, resource: "activities" },
       { to: "calendar", label: "Calendar", icon: Calendar },
-      { to: "projects", label: "Projects", icon: FolderKanban, resource: "projects" },
       { to: "invoices", label: "Invoices", icon: FileText, resource: "invoices" },
     ],
   },
@@ -104,7 +102,6 @@ const managerNavigation: readonly NavigationGroup[] = [
     items: [
       { to: "activities", label: "Activities", icon: ListTodo, resource: "activities" },
       { to: "calendar", label: "Calendar", icon: Calendar },
-      { to: "projects", label: "Projects", icon: FolderKanban, resource: "projects" },
       { to: "invoices", label: "Invoices", icon: FileText, resource: "invoices" },
     ],
   },
@@ -135,7 +132,6 @@ const salesNavigation: readonly NavigationGroup[] = [
     items: [
       { to: "contacts", label: "Contacts", icon: ContactRound, resource: "contacts" },
       { to: "companies", label: "Companies", icon: Building2, resource: "company" },
-      { to: "projects", label: "Projects", icon: FolderKanban, resource: "projects" },
       { to: "invoices", label: "Invoices", icon: FileText, resource: "invoices" },
     ],
   },
@@ -176,7 +172,6 @@ const clientNavigation: readonly NavigationGroup[] = [
     items: [
       { to: "calendar", label: "Calendar", icon: Calendar },
       { to: "company-detail", label: "Company profile", icon: Building, resource: "company" },
-      { to: "projects", label: "Projects", icon: FolderKanban, resource: "projects" },
       { to: "invoices", label: "Billing", icon: ReceiptText, resource: "invoices" },
       { to: "profile", label: "My profile", icon: UserRound },
     ],

@@ -9,7 +9,6 @@ import {
   CalendarDays,
   ContactRound,
   FileText,
-  FolderKanban,
   Users,
   UserRound,
 } from "lucide-react";
@@ -27,7 +26,6 @@ export interface HomeModuleVisibility {
   contacts: boolean;
   activities: boolean;
   invoices: boolean;
-  projects: boolean;
   company: boolean;
 }
 
@@ -83,14 +81,6 @@ export function createHomeFavoriteItems(
       icon: FileText,
       tone: "bg-rose-500/10 text-rose-600",
       resource: "invoices",
-    },
-    {
-      id: "projects",
-      label: "Projects",
-      href: `/${tenantSlug}/projects`,
-      icon: FolderKanban,
-      tone: "bg-indigo-500/10 text-indigo-600",
-      resource: "projects",
     },
     {
       id: "companies",

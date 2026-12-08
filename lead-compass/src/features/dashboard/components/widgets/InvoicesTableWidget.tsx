@@ -1,3 +1,4 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FileText, Inbox } from "lucide-react";
@@ -46,14 +47,14 @@ export function InvoicesTableWidget({
 
   if (isLoading) {
     return (
-      <Card className="border border-border/60 bg-card shadow-sm h-full">
+      <Card className="border border-border/60 bg-card  h-full">
         <CardHeader className="pb-3">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-4 w-60" />
         </CardHeader>
         <CardContent className="space-y-3 pt-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex justify-between items-center py-2 border-b">
+            <div key={i} className="flex justify-between items-center py-2 border-b-[0.5px]">
               <Skeleton className="h-4 w-32" />
               <Skeleton className="h-4 w-20" />
               <Skeleton className="h-5 w-16" />
@@ -66,7 +67,7 @@ export function InvoicesTableWidget({
 
   if (!invoices || invoices.length === 0) {
     return (
-      <Card className="border border-border/70 bg-card shadow-sm h-full flex flex-col justify-between">
+      <Card className="border border-border/70 bg-card  h-full flex flex-col justify-between">
         <CardHeader className="pb-3 flex flex-row items-start justify-between">
           <div className="space-y-1">
             <CardTitle className="text-base font-semibold">{title}</CardTitle>
@@ -90,7 +91,7 @@ export function InvoicesTableWidget({
   const displayInvoices = invoices.slice(0, limit);
 
   return (
-    <Card className="border border-border/70 bg-card shadow-sm h-full flex flex-col justify-between">
+    <Card className="border border-border/70 bg-card  h-full flex flex-col justify-between">
       <CardHeader className="pb-3 flex flex-row items-start justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -108,17 +109,17 @@ export function InvoicesTableWidget({
 
       <CardContent className="p-0 px-6 pb-2">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-border/60 text-muted-foreground text-left">
-                <th className="pb-2 font-medium">Invoice #</th>
-                <th className="pb-2 font-medium">Client / Account</th>
-                <th className="pb-2 font-medium">Due Date</th>
-                <th className="pb-2 font-medium text-right">Amount</th>
-                <th className="pb-2 font-medium text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/40 font-mono">
+          <Table className="w-full text-xs">
+            <TableHeader>
+              <TableRow className="border-b-[0.5px] border-border/60 text-muted-foreground text-left">
+                <TableHead className="pb-2 font-medium">Invoice #</TableHead>
+                <TableHead className="pb-2 font-medium">Client / Account</TableHead>
+                <TableHead className="pb-2 font-medium">Due Date</TableHead>
+                <TableHead className="pb-2 font-medium text-right">Amount</TableHead>
+                <TableHead className="pb-2 font-medium text-right">Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y-[0.5px] divide-border/40 font-mono">
               {displayInvoices.map((inv) => {
                 const num = inv.invoice_number || inv.number || `#INV-${inv.id.slice(0, 6)}`;
                 const client = inv.client_name || inv.deal?.title || "Enterprise Client";
@@ -134,29 +135,29 @@ export function InvoicesTableWidget({
                 }
 
                 return (
-                  <tr
+                  <TableRow
                     key={inv.id}
                     onClick={() => navigate(`/${tenantSlug}/invoices/${inv.id}`)}
                     className="hover:bg-muted/40 cursor-pointer transition-colors"
                   >
-                    <td className="py-2.5 font-semibold text-foreground">{num}</td>
-                    <td className="py-2.5 font-sans font-medium text-muted-foreground truncate max-w-[160px]">
+                    <TableCell className="py-2.5 font-semibold text-foreground">{num}</TableCell>
+                    <TableCell className="py-2.5 font-sans font-medium text-muted-foreground truncate max-w-[160px]">
                       {client}
-                    </td>
-                    <td className="py-2.5 text-muted-foreground">{formattedDate}</td>
-                    <td className="py-2.5 text-right font-semibold text-foreground">
+                    </TableCell>
+                    <TableCell className="py-2.5 text-muted-foreground">{formattedDate}</TableCell>
+                    <TableCell className="py-2.5 text-right font-semibold text-foreground">
                       {formatCurrency(amount)}
-                    </td>
-                    <td className="py-2.5 text-right">
+                    </TableCell>
+                    <TableCell className="py-2.5 text-right">
                       <span className={`text-[10px] px-1.5 py-0.5 rounded border font-sans font-semibold ${statusMeta.className}`}>
                         {statusMeta.label}
                       </span>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </CardContent>
     </Card>

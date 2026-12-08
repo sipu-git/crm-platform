@@ -189,7 +189,7 @@ export default function DealDetail() {
               <TabsTrigger
                 key={value}
                 value={value}
-                className="w-full shrink-0 justify-start gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground shadow-none data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none"
+                className="w-full shrink-0 justify-start gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground  data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:"
               >
                 <Icon className="h-4 w-4 shrink-0" />
                 <span className="flex flex-col items-start leading-tight">

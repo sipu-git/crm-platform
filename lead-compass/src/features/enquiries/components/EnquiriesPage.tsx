@@ -1,87 +1,71 @@
-import { lazy, Suspense, useMemo } from "react";
-import type { EnquiriesPageProps } from "@/features/enquiries/utils/enquiries.constants";
-import { EnquiriesToolbar } from "@/features/enquiries/components/EnquiriesToolbar";
+import { lazy, Suspense, useMemo, useState } from "react";
+import { Check, Clock3, Inbox, Plus, UsersRound } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui-kit";
+import type { EnquiriesPageProps } from "@/features/enquiries/utils/enquiries.constants";
+import { STATUS_META, STATUS_ORDER } from "@/features/enquiries/utils/enquiries.constants";
+import { EnquiriesToolbar } from "@/features/enquiries/components/EnquiriesToolbar";
+import { EnquiryFormDialog } from "@/features/enquiries/components/EnquiryFormDialog";
 import EnquiriesPageSkeleton from "@/features/enquiries/components/EnquiriesPageSkeleton";
 
 const EnquiriesTable = lazy(() => import("./EnquiriesTable"));
-
-const EnquiriesCharts = lazy(() => import("./EnquiriesCharts"));
-
 const DeleteEnquiryDialog = lazy(() => import("./EnquiriesDeleteDialog"));
 
-const KpiGridWidgets = lazy(() =>
-  import("@/features/dashboard/components/widgets/KpiGridWidget").then((module) => ({
-    default: module.KpiGridWidget,
-  })),
-);
-
-function KpiSkeleton() {
-  return <div className="h-32 animate-pulse rounded-2xl border bg-muted/40" />;
-}
-
-function ChartsSkeleton() {
-  return <div className="h-80 animate-pulse rounded-2xl border bg-muted/40" />;
-}
-
-function TableSkeleton() {
-  return <div className="h-96 animate-pulse rounded-2xl border bg-muted/40" />;
-}
+const statIcons = [Inbox, Clock3, UsersRound, Check];
 
 export default function EnquiriesPage(data: EnquiriesPageProps) {
+  const [createOpen, setCreateOpen] = useState(false);
   const visible = useMemo(() => {
-    const q = data.query.trim().toLowerCase();
-
+    const query = data.query.trim().toLowerCase();
     return data.enquiries.filter((row) => {
       const matchesStatus = data.status === "ALL" || row.enquiryStatus === data.status;
-
-      const matchesSearch =
-        !q ||
-        [row.first_name, row.last_name, row.email, row.company_name, row.source]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase()
-          .includes(q);
-
+      const matchesSearch = !query || [row.first_name, row.last_name, row.email, row.company_name, row.project_name, row.source]
+        .filter(Boolean).join(" ").toLowerCase().includes(query);
       return matchesStatus && matchesSearch;
     });
   }, [data.enquiries, data.query, data.status]);
 
-  const total = data.enquiries.length;
-
   if (data.error) {
-    return (
-      <div className="flex min-h-screen items-center justify-center p-8">
-        <div className="text-center">
-          <span className="mx-auto mb-3 h-8 w-8 text-destructive">!</span>
-
-          <p className="text-sm font-medium text-destructive">Unable to load enquiries.</p>
-        </div>
-      </div>
-    );
+    return <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">Unable to load enquiries. {data.error.message}</div>;
   }
+  if (data.isLoading) return <EnquiriesPageSkeleton />;
 
-  if (data.isLoading) {
-    return <EnquiriesPageSkeleton />;
-  }
+  const counts = STATUS_ORDER.map((status) => data.enquiries.filter((row) => row.enquiryStatus === status).length);
+  const total = data.enquiries.length;
+  const statValues = [total, counts[0] + counts[1], counts[2], counts[3]];
+  const statLabels = ["All enquiries", "Needs review", "Approved", "Closed"];
+  const statHints = ["In this workspace", "Pending or in review", "Ready for follow-up", "Rejected requests"];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6 pb-8">
       <PageHeader
-        title="Customer enquiries"
-        description="Review incoming demand signals and route the right prospects for approval."
+        title="Enquiries"
+        description="Capture incoming requests, review the details, and keep every prospect moving."
       />
 
-      <div className="space-y-4 p-6">
-        <Suspense fallback={<KpiSkeleton />}>
-          <KpiGridWidgets metrics={data.kpiMetrics} isLoading={data.isLoading} />
-        </Suspense>
+      <div className="space-y-5 px-4 md:px-6">
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Enquiry summary">
+          {statValues.map((value, index) => {
+            const Icon = statIcons[index];
+            return (
+              <Card key={statLabels[index]} className="border-border shadow-none">
+                <CardContent className="flex items-start justify-between gap-3 p-4">
+                  <div>
+                    <p className="text-sm text-muted-foreground">{statLabels[index]}</p>
+                    <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{statHints[index]}</p>
+                  </div>
+                  <span className="grid h-9 w-9 place-items-center rounded-md border bg-muted/40 text-muted-foreground">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </section>
 
-        <Suspense fallback={<ChartsSkeleton />}>
-          <EnquiriesCharts statusChartData={data.statusChartData} trendData={data.trendData} />
-        </Suspense>
-
-        <section className="rounded-2xl border bg-card shadow-sm">
+        <section className="overflow-hidden rounded-lg border bg-card">
           <EnquiriesToolbar
             query={data.query}
             status={data.status}
@@ -89,28 +73,34 @@ export default function EnquiriesPage(data: EnquiriesPageProps) {
             totalCount={total}
             onQueryChange={data.onSearchChange}
             onStatusChange={data.onStatusChange}
+            onCreate={() => setCreateOpen(true)}
           />
-
-          <Suspense fallback={<TableSkeleton />}>
-            <EnquiriesTable
-              enquiries={visible}
-              isLoading={data.isLoading}
-              isPending={data.isPending}
-              onApprove={data.onApprove}
-              onReject={data.onReject}
-              onDeleteRequest={data.onDeleteRequest}
-            />
-          </Suspense>
+          {visible.length ? (
+            <Suspense fallback={<div className="h-56 animate-pulse bg-muted/30" />}>
+              <EnquiriesTable
+                enquiries={visible}
+                isLoading={data.isLoading}
+                isPending={data.isPending}
+                onApprove={data.onApprove}
+                onReject={data.onReject}
+                onDeleteRequest={data.onDeleteRequest}
+              />
+            </Suspense>
+          ) : (
+            <div className="flex flex-col items-center px-6 py-14 text-center">
+              <span className="grid h-12 w-12 place-items-center rounded-lg border bg-muted/40 text-muted-foreground"><Inbox className="h-5 w-5" /></span>
+              <h2 className="mt-4 text-base font-semibold">{total ? "No matching enquiries" : "Your enquiry inbox is clear"}</h2>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">{total ? "Try another search or status filter." : "Add the first request to keep customer needs and follow-up in one place."}</p>
+              {!total && <Button className="mt-4" onClick={() => setCreateOpen(true)}><Plus className="mr-2 h-4 w-4" /> Add enquiry</Button>}
+            </div>
+          )}
         </section>
       </div>
 
+      <EnquiryFormDialog open={createOpen} onOpenChange={setCreateOpen} tenantId={data.tenantId} />
       {data.pendingDeleteId && (
         <Suspense fallback={null}>
-          <DeleteEnquiryDialog
-            open={true}
-            onOpenChange={data.onDeleteDialogOpenChange}
-            onConfirm={data.onDeleteConfirm}
-          />
+          <DeleteEnquiryDialog open onOpenChange={data.onDeleteDialogOpenChange} onConfirm={data.onDeleteConfirm} />
         </Suspense>
       )}
     </div>

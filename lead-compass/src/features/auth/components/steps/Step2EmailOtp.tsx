@@ -76,7 +76,7 @@ export const Step2EmailOtp: React.FC<Props> = ({ formData, updateFormData, onSuc
       </div>
 
       <div className="bg-[#13172E]/60 border border-indigo-500/20 rounded-2xl p-6 text-center space-y-5">
-        <div className="mx-auto w-14 h-14 bg-gradient-to-tr from-indigo-600 to-purple-600 rounded-2xl flex items-center justify-center text-white shadow-[0_0_20px_rgba(99,102,241,0.3)] border border-indigo-400/30">
+        <div className="mx-auto w-14 h-14 bg-primary rounded-2xl flex items-center justify-center text-white  border border-indigo-400/30">
           <KeyRound className="h-7 w-7" />
         </div>
 
@@ -90,7 +90,7 @@ export const Step2EmailOtp: React.FC<Props> = ({ formData, updateFormData, onSuc
             value={otp}
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
             placeholder="123456"
-            className="w-56 text-center text-3xl font-mono tracking-[0.3em] px-4 py-3.5 border-2 border-indigo-500/30 rounded-xl bg-[#13172E] text-white placeholder:text-slate-600 focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 focus:outline-none font-extrabold shadow-none transition-all"
+            className="w-56 text-center text-3xl font-mono tracking-[0.3em] px-4 py-3.5 border-2 border-indigo-500/30 rounded-xl bg-[#13172E] text-white placeholder:text-slate-600 focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 focus:outline-none font-extrabold  transition-all"
           />
         </div>
 
@@ -126,7 +126,7 @@ export const Step2EmailOtp: React.FC<Props> = ({ formData, updateFormData, onSuc
         <button
           type="submit"
           disabled={loading || otp.length !== 6}
-          className="px-8 py-3.5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl text-sm shadow-[0_0_20px_rgba(99,102,241,0.4)] hover:shadow-[0_0_25px_rgba(99,102,241,0.6)] transition-all flex items-center justify-center gap-2 group active:scale-[0.98] disabled:opacity-50"
+          className="border border-border/70 px-8 py-3.5 bg-primary text-white font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 group disabled:opacity-50"
         >
           {loading ? (
             <>

@@ -60,7 +60,7 @@ export default function CalendarMonthView({
   }, [events]);
 
   return (
-    <div className="rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden">
+    <div className="rounded-xl border bg-card text-card-foreground  overflow-hidden">
       {/* Weekday headers */}
       <div className="grid grid-cols-7 border-b bg-muted/50 text-center text-xs font-semibold text-muted-foreground">
         {WEEKDAYS.map((day) => (
@@ -91,7 +91,7 @@ export default function CalendarMonthView({
                 <span
                   className={`inline-grid h-6 w-6 place-items-center rounded-full text-xs font-semibold ${
                     currentDay
-                      ? "bg-primary text-primary-foreground font-bold shadow-sm"
+                      ? "bg-primary text-primary-foreground font-bold "
                       : "text-foreground"
                   }`}
                 >

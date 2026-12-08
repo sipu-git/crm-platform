@@ -140,7 +140,7 @@ export default function LoginPage() {
           </p>
           <Link
             to="/signup"
-            className="inline-flex items-center justify-center w-full px-4 py-2.5 transition-all duration-500 ease-linear bg-linear-to-r from-slate-600 via-slate-800 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl text-xs shadow-md shadow-indigo-500/20 gap-1.5 active:scale-[0.98]"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <Sparkles className="h-3.5 w-3.5" />
             Create New Workspace →

@@ -152,7 +152,7 @@ export function HeaderSearch({ className }: { className?: string } = {}) {
       </div>
 
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-1.5 w-full min-w-[340px] sm:min-w-[440px] rounded-xl border bg-popover text-popover-foreground shadow-2xl overflow-hidden animate-in fade-in-0 zoom-in-95 duration-100">
+        <div className="absolute left-0 top-full z-50 mt-1.5 w-full min-w-[340px] sm:min-w-[440px] rounded-xl border bg-popover text-popover-foreground  overflow-hidden animate-in fade-in-0 zoom-in-95 duration-100">
           {/* Header Tabs */}
           {hasAnyResults && (
             <div className="flex items-center gap-1 border-b bg-muted/40 px-2 py-1.5 text-xs">
@@ -162,7 +162,7 @@ export function HeaderSearch({ className }: { className?: string } = {}) {
                 className={cn(
                   "flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors",
                   activeTab === "all"
-                    ? "bg-background text-foreground shadow-xs"
+                    ? "bg-background text-foreground "
                     : "text-muted-foreground hover:text-foreground hover:bg-muted"
                 )}
               >
@@ -176,7 +176,7 @@ export function HeaderSearch({ className }: { className?: string } = {}) {
                   className={cn(
                     "flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors",
                     activeTab === "leads"
-                      ? "bg-background text-foreground shadow-xs"
+                      ? "bg-background text-foreground "
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   )}
                 >
@@ -192,7 +192,7 @@ export function HeaderSearch({ className }: { className?: string } = {}) {
                   className={cn(
                     "flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors",
                     activeTab === "deals"
-                      ? "bg-background text-foreground shadow-xs"
+                      ? "bg-background text-foreground "
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   )}
                 >
@@ -208,7 +208,7 @@ export function HeaderSearch({ className }: { className?: string } = {}) {
                   className={cn(
                     "flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-colors",
                     activeTab === "invoices"
-                      ? "bg-background text-foreground shadow-xs"
+                      ? "bg-background text-foreground "
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   )}
                 >

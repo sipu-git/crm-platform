@@ -64,7 +64,7 @@ export function CalendarUpcomingWidget({
 
   if (isFirstLoad) {
     return (
-      <Card className="border border-border/70 bg-card shadow-sm h-full flex flex-col justify-between">
+      <Card className="border border-border/70 bg-card  h-full flex flex-col justify-between">
         <CardHeader className="pb-3">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-4 w-60" />
@@ -86,7 +86,7 @@ export function CalendarUpcomingWidget({
 
   return (
     <>
-      <Card className="border border-border/70 bg-card shadow-sm h-full flex flex-col justify-between">
+      <Card className="border border-border/70 bg-card  h-full flex flex-col justify-between">
         <CardHeader className="pb-3 flex flex-row items-start justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2">

@@ -87,7 +87,7 @@ export const Step4CrmSetup: React.FC<Props> = ({ formData, updateFormData, onSuc
               onClick={() => toggleGoal(item.id)}
               className={`cursor-pointer rounded-2xl border p-4 transition-all duration-300 transform hover:-translate-y-0.5 ${
                 selected
-                  ? 'bg-gradient-to-br from-indigo-950/80 via-[#13172E] to-purple-950/50 border-indigo-500 ring-2 ring-indigo-500/30 shadow-[0_0_20px_rgba(79,70,229,0.25)]'
+                  ? 'bg-muted border-indigo-500 ring-2 ring-indigo-500/30 '
                   : 'bg-[#13172E]/60 border-slate-700/80 hover:border-indigo-500/50 hover:bg-[#181D3B]'
               }`}
             >
@@ -126,7 +126,7 @@ export const Step4CrmSetup: React.FC<Props> = ({ formData, updateFormData, onSuc
 
         <button
           type="submit"
-          className="px-8 py-3.5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl text-sm shadow-[0_0_20px_rgba(99,102,241,0.4)] hover:shadow-[0_0_25px_rgba(99,102,241,0.6)] transition-all flex items-center justify-center gap-2 group active:scale-[0.98]"
+          className="border border-border/70 px-8 py-3.5 bg-primary text-white font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 group"
         >
           Continue
           <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

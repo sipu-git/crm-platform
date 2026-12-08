@@ -54,7 +54,6 @@ const EnquiriesPage = lazy(() => import("@/features/enquiries/routes/_app.$tenan
 const EnquiryDetailPage = lazy(
   () => import("@/features/enquiries/routes/_app.$tenantSlug.enquiry.$enquiryId"),
 );
-const ProjectsPage = lazy(() => import("@/features/projects/routes/_app.$tenantSlug.projects"));
 const InvoicesPage = lazy(() => import("@/features/invoices/routes/_app.$tenantSlug.invoices"));
 const InvoiceDetail = lazy(
   () => import("@/features/invoices/routes/_app.$tenantSlug.invoices.$invoiceId"),
@@ -301,15 +300,6 @@ export function AppRoutes() {
             element={
               <ProtectedRoute resource="enquires">
                 <EnquiryDetailPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="projects"
-            element={
-              <ProtectedRoute resource="projects">
-                <ProjectsPage />
               </ProtectedRoute>
             }
           />

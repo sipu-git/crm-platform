@@ -86,7 +86,7 @@ export function CalendarHeader({
             onClick={() => onViewModeChange("month")}
             className={`flex items-center gap-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${
               viewMode === "month"
-                ? "bg-background text-foreground shadow-sm"
+                ? "bg-background text-foreground "
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -96,7 +96,7 @@ export function CalendarHeader({
             onClick={() => onViewModeChange("agenda")}
             className={`flex items-center gap-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${
               viewMode === "agenda"
-                ? "bg-background text-foreground shadow-sm"
+                ? "bg-background text-foreground "
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >

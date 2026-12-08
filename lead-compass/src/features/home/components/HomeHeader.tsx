@@ -38,16 +38,11 @@ function HomeHeader({
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const RoleIcon =
-    activeRole === "SUPER_ADMIN" || activeRole === "ADMIN"
-      ? ShieldCheck
-      : activeRole === "MANAGER"
-        ? Users
-        : activeRole === "FINANCE"
-          ? FileText
-          : BriefcaseBusiness;
+    activeRole === "SUPER_ADMIN" || activeRole === "ADMIN"? ShieldCheck: activeRole === "MANAGER"
+        ? Users: activeRole === "FINANCE"? FileText: BriefcaseBusiness;
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-primary/10 bg-gradient-to-br from-primary/[0.09] via-card to-card px-5 py-5 shadow-sm sm:px-7 sm:py-6">
+    <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-card px-5 py-5 sm:px-7 sm:py-6">
       <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full bg-primary/[0.08] blur-3xl" />
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div>

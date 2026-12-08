@@ -81,7 +81,7 @@ export const LeadStageGaugeCard = memo(function LeadStageGaugeCard({
   }, [onStatusChange, saving]);
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 shadow-xs transition-all">
+    <div className="rounded-xl border border-border bg-card p-5  transition-all">
       {/* Card Header */}
       <div className="flex items-center justify-between pb-3 border-b border-border/60">
         <div className="flex items-center gap-2">

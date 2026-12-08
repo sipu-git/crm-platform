@@ -64,7 +64,7 @@ export const Step1Account: React.FC<Props> = ({ formData, updateFormData, onSucc
       </div>
 
       {/* Already Have Account Wrapped Header Banner */}
-      <div className="bg-gradient-to-r from-indigo-950/60 via-[#13172E] to-purple-950/40 border border-indigo-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs shadow-md">
+      <div className="bg-muted border border-indigo-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs ">
         <div className="flex items-center gap-2.5 text-slate-300">
           <div className="p-2 bg-indigo-500/20 rounded-xl text-indigo-400 flex-shrink-0">
             <Users className="h-4 w-4" />
@@ -84,7 +84,7 @@ export const Step1Account: React.FC<Props> = ({ formData, updateFormData, onSucc
 
       {/* Account Exists Validation Alert Banner */}
       {accountExistsError && (
-        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-200 space-y-3 shadow-lg">
+        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-200 space-y-3 ">
           <div className="flex items-center gap-2 font-bold text-amber-300 text-sm">
             <AlertTriangle className="h-5 w-5 text-amber-400 flex-shrink-0" />
             Account Already Exists
@@ -95,7 +95,7 @@ export const Step1Account: React.FC<Props> = ({ formData, updateFormData, onSucc
           <div className="pt-1">
             <Link
               to="/login"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-amber-600 to-indigo-600 hover:from-amber-500 hover:to-indigo-500 text-white font-bold rounded-xl text-xs shadow-md transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white font-bold rounded-xl text-xs  transition-all"
             >
               Sign In to Your Workspace →
             </Link>
@@ -224,7 +224,7 @@ export const Step1Account: React.FC<Props> = ({ formData, updateFormData, onSucc
         <button
           type="submit"
           disabled={loading}
-          className="px-8 py-3.5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl text-sm shadow-[0_0_20px_rgba(99,102,241,0.4)] hover:shadow-[0_0_25px_rgba(99,102,241,0.6)] transition-all flex items-center justify-center gap-2 group active:scale-[0.98] disabled:opacity-50"
+          className="border border-border/70 px-8 py-3.5 bg-primary text-white font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 group disabled:opacity-50"
         >
           {loading ? (
             <>

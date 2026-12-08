@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -66,7 +66,7 @@ function formatProjectType(value?: string) {
 }
 
 export default function EnquiryDetailPage() {
-  const { id = "" } = useParams();
+  const { id = "", tenantSlug = "" } = useParams();
   const navigate = useNavigate();
   const { data: enquiry, isLoading, isError, error } = useEnquiry(id);
   const { mutate: approve, isPending: isApprovePending } = useApproveEnquiry();
@@ -145,6 +145,7 @@ export default function EnquiryDetailPage() {
   }
 
   const isDecided = enquiry.enquiryStatus === "APPROVED" || enquiry.enquiryStatus === "REJECTED";
+  const needsCrmRecords = enquiry.enquiryStatus === "APPROVED" && !enquiry.lead_id;
 
   return (
     <div className="min-h-screen bg-background p-4 md:p-8">
@@ -176,6 +177,11 @@ export default function EnquiryDetailPage() {
               <Badge variant="outline" className="gap-1 rounded-full border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-700">
                 <ShieldCheck className="h-3 w-3" /> Approved
               </Badge>
+            )}
+            {enquiry.lead_id && (
+              <Button asChild variant="outline" size="sm">
+                <Link to={`/${tenantSlug}/lead/${enquiry.lead_id}`}>Open created lead</Link>
+              </Button>
             )}
           </div>
         </div>
@@ -239,25 +245,25 @@ export default function EnquiryDetailPage() {
             </Card>
           </div>
 
-          {/* Right column: Project Details */}
+          {/* Right column: Request details */}
           <div className="space-y-6 md:col-span-2">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <Briefcase className="h-4 w-4" /> Project Scope
+                  <Briefcase className="h-4 w-4" /> Request details
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <InfoRow
                     icon={Briefcase}
-                    label="Project name"
+                    label="Request name"
                     value={enquiry.project_name}
                     muted={!enquiry.project_name}
                   />
                   <InfoRow
                     icon={Tag}
-                    label="Project type"
+                    label="Request type"
                     value={formatProjectType(enquiry.project_type)}
                     muted={!enquiry.project_type}
                   />
@@ -290,11 +296,16 @@ export default function EnquiryDetailPage() {
                   )}
                 </div>
 
-                {!isDecided && (
+                {(!isDecided || needsCrmRecords) && (
                   <>
                     <Separator />
+                    {needsCrmRecords && (
+                      <p className="text-sm text-amber-700 dark:text-amber-300">
+                        This approved enquiry is missing its CRM records. Create its company, contact, and lead now.
+                      </p>
+                    )}
                     <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
-                      <Button
+                      {!isDecided && <Button
                         variant="outline"
                         className="border-rose-500/30 text-rose-600 hover:bg-rose-500/10 hover:text-rose-700"
                         disabled={isPending}
@@ -309,7 +320,7 @@ export default function EnquiryDetailPage() {
                         }
                       >
                         <XCircle className="mr-2 h-4 w-4" /> Reject
-                      </Button>
+                      </Button>}
                       <Button
                         className="bg-emerald-600 hover:bg-emerald-700 text-white"
                         disabled={isPending}
@@ -323,7 +334,7 @@ export default function EnquiryDetailPage() {
                           )
                         }
                       >
-                        <CheckCircle2 className="mr-2 h-4 w-4" /> Approve Enquiry
+                        <CheckCircle2 className="mr-2 h-4 w-4" /> {needsCrmRecords ? "Create CRM records" : "Approve enquiry"}
                       </Button>
                     </div>
                   </>

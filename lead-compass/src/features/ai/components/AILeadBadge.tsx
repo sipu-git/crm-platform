@@ -2,6 +2,7 @@ import React from "react";
 import { Sparkles, CheckCircle2, Copy, Check, Target, Lightbulb, AlertCircle } from "lucide-react";
 import type { AIEnquiryAnalysis } from "../apis/ai.api";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
 interface AILeadBadgeProps {
   analysis?: AIEnquiryAnalysis | null;
@@ -24,7 +25,7 @@ export const AILeadBadge: React.FC<AILeadBadgeProps> = ({ analysis, isLoading, o
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-between rounded-xl border border-indigo-500/30 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 p-4 text-xs font-medium text-foreground animate-pulse shadow-sm">
+      <div className="flex items-center justify-between rounded-xl border border-indigo-500/30 bg-muted p-4 text-xs font-medium text-foreground animate-pulse ">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-500">
             <Sparkles className="h-5 w-5 animate-spin" />
@@ -50,14 +51,13 @@ export const AILeadBadge: React.FC<AILeadBadgeProps> = ({ analysis, isLoading, o
             <div className="text-xs text-muted-foreground">Get intent classification, lead qualification score, and AI-recommended next steps.</div>
           </div>
         </div>
-        <button
+        <Button
           onClick={onAnalyze}
           type="button"
-          className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:from-indigo-700 hover:to-purple-700 transition-all active:scale-95"
         >
           <Sparkles className="h-3.5 w-3.5" />
           <span>Analyze Lead with AI</span>
-        </button>
+        </Button>
       </div>
     );
   }
@@ -94,7 +94,7 @@ export const AILeadBadge: React.FC<AILeadBadgeProps> = ({ analysis, isLoading, o
   const meta = getIntentMeta(analysis.ai_intent);
 
   return (
-    <div className="rounded-xl border border-indigo-500/20 bg-card p-5 space-y-4 shadow-xs">
+    <div className="rounded-xl border border-indigo-500/20 bg-card p-5 space-y-4 ">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">

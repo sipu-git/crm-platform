@@ -1,3 +1,4 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useInvoices } from "@/features/invoices/hooks/useInvoices";
 import { useState } from "react";
@@ -48,49 +49,49 @@ export default function InvoicesPage() {
           <EmptyState title="No invoices yet" description="Create your first invoice to get paid faster." />
         )}
         {invoices && invoices.length > 0 && (
-          <div className="overflow-hidden rounded-md border bg-card">
+          <div className="overflow-hidden">
             <div className="overflow-x-auto scroller-hide rounded-lg border bg-card">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
-                  <tr>
-                    <th className="px-3 py-2 font-medium">Invoice</th>
-                    <th className="px-3 py-2 font-medium">Buyer</th>
-                    <th className="px-3 py-2 font-medium">Issue date</th>
-                    <th className="px-3 py-2 font-medium">Due date</th>
-                    <th className="px-3 py-2 font-medium">Total</th>
-                    <th className="px-3 py-2 font-medium">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
+              <Table className="w-full text-sm">
+                <TableHeader className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
+                  <TableRow>
+                    <TableHead className="px-3 py-2 font-medium">Invoice</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Buyer</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Issue date</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Due date</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Total</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y-[0.5px]">
                   {invoices.map((inv) => (
-                    <tr key={inv.id} className="hover:bg-muted/40">
-                      <td className="px-3 py-2 font-medium">
+                    <TableRow key={inv.id} className="hover:bg-muted/40">
+                      <TableCell className="px-3 py-2 font-medium">
                         <Link
                           to={`/${tenantSlug}/invoices/${inv.id}`}
                           className="hover:underline"
                         >
                           {inv.invoice_number}
                         </Link>
-                      </td>
-                      <td className="px-3 py-2 text-muted-foreground">{inv.buyer_name}</td>
-                      <td className="px-3 py-2 text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="px-3 py-2 text-muted-foreground">{inv.buyer_name}</TableCell>
+                      <TableCell className="px-3 py-2 text-muted-foreground">
                         {new Date(inv.issue_date).toLocaleDateString()}
-                      </td>
-                      <td className="px-3 py-2 text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="px-3 py-2 text-muted-foreground">
                         {new Date(inv.due_date).toLocaleDateString()}
-                      </td>
-                      <td className="px-3 py-2">{fmt(Number(inv.total_amount), inv.currency)}</td>
-                      <td className="px-3 py-2">
+                      </TableCell>
+                      <TableCell className="px-3 py-2">{fmt(Number(inv.total_amount), inv.currency)}</TableCell>
+                      <TableCell className="px-3 py-2">
                         <span
                           className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize ${STATUS[inv.status]}`}
                         >
                           {inv.status.replace("_", " ").toLowerCase()}
                         </span>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </div>
         )}

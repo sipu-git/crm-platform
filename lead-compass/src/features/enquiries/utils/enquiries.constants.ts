@@ -1,4 +1,3 @@
-import { KpiMetric } from "@/features/dashboard/types/dashboard.types";
 import type { Enquiry, EnquiryStatus } from "@/features/enquiries/types/enquiry.types";
 
 export interface EnquiriesPageProps {
@@ -16,9 +15,7 @@ export interface EnquiriesPageProps {
   status: "ALL" | EnquiryStatus;
   pendingDeleteId: string | null;
   onDeleteDialogOpenChange: (open: boolean) => void;
-  kpiMetrics: KpiMetric[];
-  statusChartData: Array<{ status: string; count: number; fill: string }>;
-  trendData: Array<{ date: string; label: string; count: number }>;
+  tenantId: string;
 }
 
 export const STATUS_META: Record<EnquiryStatus,

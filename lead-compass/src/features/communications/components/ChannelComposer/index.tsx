@@ -10,7 +10,7 @@ export function ChannelComposer({channel,onChannelChange,
   onChannelChange: (c: CommunicationChannel) => void;
 } & Omit<React.ComponentProps<typeof ComposeForm>, "channel">) {
   return (
-    <div className="rounded-2xl border bg-card shadow-sm lg:sticky lg:top-24 lg:self-start">
+    <div className="rounded-2xl border bg-card  lg:sticky lg:top-24 lg:self-start">
       <Tabs value={channel} onValueChange={(v) => onChannelChange(v as CommunicationChannel)}>
         <div className="border-b p-3">
           <TabsList className="grid h-auto w-full grid-cols-5 gap-1 p-1">
@@ -20,7 +20,7 @@ export function ChannelComposer({channel,onChannelChange,
                 <TabsTrigger
                   key={value}
                   value={value}
-                  className="flex-col gap-1 rounded-lg px-1 py-2 text-[10px] font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm"
+                  className="flex-col gap-1 rounded-lg px-1 py-2 text-[10px] font-medium data-[state=active]:bg-background data-[state=active]:"
                 >
                   {meta}
                 </TabsTrigger>

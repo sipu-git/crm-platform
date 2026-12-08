@@ -181,7 +181,7 @@ function DataSection({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border/70 bg-card shadow-xs">
+    <div className="rounded-xl border border-border/70 bg-card">
       <div className="flex items-center gap-3 border-b border-border/60 px-6 py-4">
         <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary">
           <Icon className="h-4 w-4" />
@@ -230,12 +230,12 @@ export default function CompanyDetailPage() {
             {company.logoUrl ? (
               <img src={company.logoUrl} alt={company.name} className="h-full w-full object-cover" />
             ) : (
-              <div className="grid h-full w-full place-items-center bg-primary text-primary-foreground font-bold text-base shadow-sm">
+              <div className="grid h-full w-full place-items-center border border-border/70 bg-primary text-primary-foreground font-bold text-base">
                 {initials}
               </div>
             )}
           </div>
-          <label className="absolute -bottom-1 -right-1 grid h-5 w-5 cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground shadow-md transition-transform hover:scale-110">
+          <label className="absolute -bottom-1 -right-1 grid h-5 w-5 cursor-pointer place-items-center rounded-full border border-border/70 bg-primary text-primary-foreground transition-transform hover:scale-110">
             <Camera className="h-3 w-3" />
             <input
               type="file"
@@ -288,7 +288,7 @@ export default function CompanyDetailPage() {
           { label: "PAN Number", value: company.pan_number },
           { label: "Associated Leads", value: `${leadsCount} Accounts` },
         ].map((tile) => (
-          <div key={tile.label} className="rounded-xl border border-border/70 bg-card p-3.5 shadow-xs">
+          <div key={tile.label} className="rounded-xl border border-border/70 bg-card p-3.5">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{tile.label}</p>
             <p className="text-xs font-bold font-mono text-foreground mt-1 truncate">
               {tile.value || <span className="text-muted-foreground/60 font-normal font-sans">—</span>}

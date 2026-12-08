@@ -50,7 +50,6 @@ export const QuickActionsSection = React.memo(function QuickActionsSection({
   canManageActivities,
   canManageContacts,
   canManageCompanies,
-  canManageProjects,
   onNewLead,
   onNewInvoice,
 }: {
@@ -61,7 +60,6 @@ export const QuickActionsSection = React.memo(function QuickActionsSection({
   canManageActivities: boolean;
   canManageContacts: boolean;
   canManageCompanies: boolean;
-  canManageProjects: boolean;
   onNewLead: () => void;
   onNewInvoice: () => void;
 }) {
@@ -71,64 +69,62 @@ export const QuickActionsSection = React.memo(function QuickActionsSection({
   const dealsQuery = useDeals(undefined, { enabled: taskPickerOpen });
   const deals = dealsQuery.data ?? [];
 
-  const actions = [
-    ...(canCreateLead
-      ? [
-          {
-            label: "New lead",
-            description: "Capture a new prospect",
-            icon: Users,
-            tone: "bg-sky-500/10 text-sky-600",
-            onClick: onNewLead,
-          },
-        ]
-      : []),
-    ...(canManageDeals
-      ? [
-          {
-            label: "Deals",
-            description: "Open your sales pipeline",
-            icon: BriefcaseBusiness,
-            tone: "bg-violet-500/10 text-violet-600",
-            onClick: () => navigate(`/${tenantSlug}/deals`),
-          },
-        ]
-      : []),
-    ...(canManageActivities
-      ? [
-          {
-            label: "New task",
-            description: "Add a task to a deal",
-            icon: CheckSquare,
-            tone: "bg-emerald-500/10 text-emerald-600",
-            onClick: () => setTaskPickerOpen(true),
-          },
-        ]
-      : []),
+  const actions = [...(canCreateLead ? [
     {
-      label: "Calendar",
-      description: "Review today's schedule",
-      icon: CalendarDays,
-      tone: "bg-amber-500/10 text-amber-600",
-      onClick: () => navigate(`/${tenantSlug}/calendar`),
+      label: "New lead",
+      description: "Capture a new prospect",
+      icon: Users,
+      tone: "bg-sky-500/10 text-sky-600",
+      onClick: onNewLead,
     },
-    ...(canManageInvoices
-      ? [
-          {
-            label: "Create invoice",
-            description: "Start a new billing record",
-            icon: FileText,
-            tone: "bg-rose-500/10 text-rose-600",
-            onClick: onNewInvoice,
-          },
-        ]
-      : []),
+  ]
+    : []),
+  ...(canManageDeals
+    ? [
+      {
+        label: "Deals",
+        description: "Open your sales pipeline",
+        icon: BriefcaseBusiness,
+        tone: "bg-violet-500/10 text-violet-600",
+        onClick: () => navigate(`/${tenantSlug}/deals`),
+      },
+    ]
+    : []),
+  ...(canManageActivities
+    ? [
+      {
+        label: "New task",
+        description: "Add a task to a deal",
+        icon: CheckSquare,
+        tone: "bg-emerald-500/10 text-emerald-600",
+        onClick: () => setTaskPickerOpen(true),
+      },
+    ]
+    : []),
+  {
+    label: "Calendar",
+    description: "Review today's schedule",
+    icon: CalendarDays,
+    tone: "bg-amber-500/10 text-amber-600",
+    onClick: () => navigate(`/${tenantSlug}/calendar`),
+  },
+  ...(canManageInvoices
+    ? [
+      {
+        label: "Create invoice",
+        description: "Start a new billing record",
+        icon: FileText,
+        tone: "bg-rose-500/10 text-rose-600",
+        onClick: onNewInvoice,
+      },
+    ]
+    : []),
   ];
 
   const selectedLead = selectedDeal?.leads as
     { companyId?: string | null; company?: { id?: string } | null } | null | undefined;
   const selectedCompanyId = selectedLead?.companyId ?? selectedLead?.company?.id ?? "";
-  const hasMoreActions = canManageContacts || canManageCompanies || canManageProjects;
+  const hasMoreActions = canManageContacts || canManageCompanies;
 
   return (
     <section aria-labelledby="quick-actions-title">
@@ -165,11 +161,6 @@ export const QuickActionsSection = React.memo(function QuickActionsSection({
                   <Building2 className="mr-2 h-4 w-4" /> Companies
                 </DropdownMenuItem>
               )}
-              {canManageProjects && (
-                <DropdownMenuItem onSelect={() => navigate(`/${tenantSlug}/projects`)}>
-                  <BriefcaseBusiness className="mr-2 h-4 w-4" /> Projects
-                </DropdownMenuItem>
-              )}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
@@ -181,7 +172,7 @@ export const QuickActionsSection = React.memo(function QuickActionsSection({
             <button
               key={action.label}
               onClick={action.onClick}
-              className="group flex min-h-24 items-center gap-3 rounded-2xl border border-border/70 bg-card px-3.5 py-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md sm:min-h-28 sm:flex-col sm:items-start sm:justify-between"
+              className="group flex min-h-24 items-center gap-3 rounded-2xl border border-border/70 bg-card px-3.5 py-3 text-left transition-colors hover:border-primary/30 sm:min-h-28 sm:flex-col sm:items-start sm:justify-between"
             >
               <span
                 className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${action.tone}`}

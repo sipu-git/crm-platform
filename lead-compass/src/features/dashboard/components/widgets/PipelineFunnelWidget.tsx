@@ -25,7 +25,7 @@ export const PipelineFunnelWidget = memo(function PipelineFunnelWidget({
 }) {
   if (isLoading) {
     return (
-      <Card className="border border-border/60 bg-card shadow-sm h-full flex flex-col justify-between">
+      <Card className="border border-border/60 bg-card  h-full flex flex-col justify-between">
         <CardHeader className="pb-3">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-4 w-60" />
@@ -39,7 +39,7 @@ export const PipelineFunnelWidget = memo(function PipelineFunnelWidget({
 
   if (!stages || stages.length === 0) {
     return (
-      <Card className="border border-border/70 bg-card shadow-sm h-full flex flex-col justify-between">
+      <Card className="border border-border/70 bg-card  h-full flex flex-col justify-between">
         <CardHeader className="pb-3 flex flex-row items-start justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -79,7 +79,7 @@ export const PipelineFunnelWidget = memo(function PipelineFunnelWidget({
 
   const renderTooltip = useCallback(
     (item: any) => (
-      <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md space-y-1">
+      <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs  space-y-1">
         <p className="font-semibold text-foreground flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full" style={{ backgroundColor: item.fill }} />
           {item.name}
@@ -100,7 +100,7 @@ export const PipelineFunnelWidget = memo(function PipelineFunnelWidget({
   );
 
   return (
-    <Card className="border border-border/70 bg-card shadow-sm h-full flex flex-col justify-between overflow-hidden">
+    <Card className="border border-border/70 bg-card  h-full flex flex-col justify-between overflow-hidden">
       <CardHeader className="pb-2 flex flex-row items-start justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">

@@ -26,7 +26,7 @@ export const LeadHeroCard = memo(function LeadHeroCard({
   phone?: string | null;
 }) {
   return (
-    <Card className="relative flex flex-col justify-center overflow-hidden bg-card border-border/60 shadow-sm">
+    <Card className="relative flex flex-col justify-center overflow-hidden bg-card border-border/60 ">
       <div
         className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full opacity-30 blur-3xl"
         style={{ backgroundColor: statusColor }}
@@ -35,7 +35,7 @@ export const LeadHeroCard = memo(function LeadHeroCard({
       <CardContent className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-4">
           <Avatar
-            className="h-16 w-16 shrink-0 border-2 shadow-sm"
+            className="h-16 w-16 shrink-0 border-2 "
             style={{ borderColor: statusColor }}
           >
             <AvatarFallback

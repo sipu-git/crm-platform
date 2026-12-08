@@ -4,6 +4,7 @@ import type { CreateEnquiryInput, Enquiry } from "../types/enquiry.types";
 const subUrl = "/enquiry";
 
 type EnquiryApprovalResult = { id: string };
+type EnquiryCreateResult = { id: string };
 
 export const enquiriesApi = {
   getAll: async (): Promise<Enquiry[]> => {
@@ -16,8 +17,8 @@ export const enquiriesApi = {
     return response.data.data;
   },
 
-  create: async (input: CreateEnquiryInput): Promise<Enquiry> => {
-    const response = await api.post<{ data: Enquiry }>(subUrl, input);
+  create: async (input: CreateEnquiryInput): Promise<EnquiryCreateResult> => {
+    const response = await api.post<{ data: EnquiryCreateResult }>(subUrl, input);
     return response.data.data;
   },
 

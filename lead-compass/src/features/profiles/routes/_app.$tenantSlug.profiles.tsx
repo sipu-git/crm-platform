@@ -189,13 +189,13 @@ export default function ProfilePage() {
         <>
             <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
                 <div className="space-y-6">
-                    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)]">
+                    <section className="overflow-hidden rounded-2xl border border-border bg-card ">
                         <div className="h-2 bg-[image:var(--gradient-amber)]" />
 
                         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
                             <div className="flex min-w-0 items-center gap-4">
                                 <div className="relative group shrink-0">
-                                    <div className="grid h-16 w-16 place-items-center overflow-hidden rounded-2xl bg-[image:var(--gradient-amber)] text-lg font-bold text-amber-foreground shadow-sm">
+                                    <div className="grid h-16 w-16 place-items-center overflow-hidden rounded-2xl bg-[image:var(--gradient-amber)] text-lg font-bold text-amber-foreground ">
                                         {profile.user.profilePicUrl ? (
                                             <img
                                                 src={profile.user.profilePicUrl}
@@ -206,7 +206,7 @@ export default function ProfilePage() {
                                             initials
                                         )}
                                     </div>
-                                    <label className="absolute -bottom-1 -right-1 grid h-7 w-7 cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground shadow-md transition-transform hover:scale-110">
+                                    <label className="absolute -bottom-1 -right-1 grid h-7 w-7 cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground  transition-transform hover:scale-110">
                                         {uploadPicture.isPending ? (
                                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                         ) : (
@@ -257,7 +257,7 @@ export default function ProfilePage() {
                         </div>
                     </section>
 
-                    <section className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
+                    <section className="rounded-2xl border border-border bg-card p-5  sm:p-6">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-center gap-3">
                                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent">
@@ -326,7 +326,7 @@ export default function ProfilePage() {
                                     <button
                                         type="submit"
                                         disabled={updateProfile.isPending}
-                                        className="inline-flex items-center gap-2 rounded-xl bg-[image:var(--gradient-amber)] px-4 py-2.5 text-sm font-semibold text-amber-foreground shadow-[var(--shadow-card)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70"
+                                        className="inline-flex items-center gap-2 rounded-xl bg-[image:var(--gradient-amber)] px-4 py-2.5 text-sm font-semibold text-amber-foreground  transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70"
                                     >
                                         {updateProfile.isPending && (
                                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -369,7 +369,7 @@ export default function ProfilePage() {
                     {isClient ? (
                         <div className="hidden" />
                     ) : (
-                        <section className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
+                        <section className="rounded-2xl border border-border bg-card p-5  sm:p-6">
                             <div className="flex items-start justify-between gap-4">
                                 <div className="flex items-center gap-3">
                                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent">
@@ -494,7 +494,7 @@ export default function ProfilePage() {
                                         <button
                                             type="submit"
                                             disabled={updateProfile.isPending}
-                                            className="inline-flex items-center gap-2 rounded-xl bg-[image:var(--gradient-amber)] px-4 py-2.5 text-sm font-semibold text-amber-foreground shadow-[var(--shadow-card)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70"
+                                            className="inline-flex items-center gap-2 rounded-xl bg-[image:var(--gradient-amber)] px-4 py-2.5 text-sm font-semibold text-amber-foreground  transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70"
                                         >
                                             {updateProfile.isPending && (
                                                 <Loader2 className="h-4 w-4 animate-spin" />

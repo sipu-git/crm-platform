@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function KanbanCardSkeleton() {
   return (
-    <div className="space-y-2.5 rounded-md border bg-card p-3 shadow-sm">
+    <div className="space-y-2.5 rounded-md border border-border/70 bg-card p-3">
       <Skeleton className="h-4 w-3/4" />
       <Skeleton className="h-3 w-1/2" />
       <div className="flex items-center justify-between pt-1">

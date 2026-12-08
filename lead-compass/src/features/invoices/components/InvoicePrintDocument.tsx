@@ -149,7 +149,7 @@ export default function InvoicePrintDocument({
               <col style={{ width: "12%" }} />
             </colgroup>
             <thead>
-              <tr className="border-y border-slate-300 bg-slate-50 text-left text-[9pt] uppercase tracking-wide text-slate-600">
+              <tr className="border-y-[0.5px] border-slate-300 bg-slate-50 text-left text-[9pt] uppercase tracking-wide text-slate-600">
                 <th className="px-2.5 py-2 font-semibold">Description</th>
                 <th className="px-2 py-2 font-semibold">HSN / SAC</th>
                 <th className="px-2 py-2 text-right font-semibold">Qty</th>
@@ -165,7 +165,7 @@ export default function InvoicePrintDocument({
                   Number(item.cgst_amount) + Number(item.sgst_amount) + Number(item.igst_amount);
 
                 return (
-                  <tr key={item.id} className="invoice-print-section border-b border-slate-200 align-top">
+                  <tr key={item.id} className="invoice-print-section border-b-[0.5px] border-slate-200 align-top">
                     <td className="px-2.5 py-2.5 font-medium text-slate-900">{item.description}</td>
                     <td className="px-2 py-2.5 text-slate-600">
                       {[item.hsn_code && `HSN ${item.hsn_code}`, item.sac_code && `SAC ${item.sac_code}`]

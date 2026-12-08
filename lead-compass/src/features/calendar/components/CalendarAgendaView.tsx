@@ -51,7 +51,7 @@ export default function CalendarAgendaView({
         }
 
         return (
-          <Card key={ev.id} className="transition-shadow hover:shadow-md border-muted">
+          <Card key={ev.id} className="border border-border/70 transition-colors hover:border-border">
             <CardContent className="p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div className="space-y-1.5 flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">

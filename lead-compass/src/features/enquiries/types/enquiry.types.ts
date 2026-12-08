@@ -4,13 +4,13 @@ export type ProjectType = "Web_Application" | "Mobile_Application" | "Desktop_Ap
 
 export interface Enquiry {
   id: string;
-  company_name?: string;
-  first_name: string;
-  last_name: string;
-  email: string;
+  company_name?: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
+  email?: string | null;
   phone?: string;
   designation?: string;
-  project_name: string;
+  project_name?: string | null;
   project_type?: ProjectType;
   enquiryStatus: EnquiryStatus;
   timeline?: string;
@@ -23,16 +23,23 @@ export interface Enquiry {
   approvedBy?: string;
   assignedTo?: string;
   tenantId?: string;
+  lead_id?: string | null;
 }
 
 export interface CreateEnquiryInput {
-  firstName: string;
-  lastName: string;
-  email: string;
+  tenantId: string;
+  company_name: string;
+  first_name: string;
+  last_name?: string;
+  email?: string;
   phone?: string;
-  companyName?: string;
-  source: EnquirySource;
-  message: string;
+  designation?: string;
+  project_name: string;
+  project_type?: ProjectType;
+  source?: EnquirySource;
+  budget?: string;
+  timeline?: string;
+  description?: string;
 }
 
 export interface UpdateEnquiryInput extends Partial<CreateEnquiryInput> {

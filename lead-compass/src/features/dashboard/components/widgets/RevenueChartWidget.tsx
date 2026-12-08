@@ -69,7 +69,7 @@ export const RevenueChartWidget = memo(function RevenueChartWidget({
 
   if (isLoading) {
     return (
-      <Card className="border border-border/60 bg-card shadow-sm h-full">
+      <Card className="border border-border/60 bg-card  h-full">
         <CardHeader className="pb-3">
           <Skeleton className="h-5 w-48" />
           <Skeleton className="h-4 w-72" />
@@ -86,7 +86,7 @@ export const RevenueChartWidget = memo(function RevenueChartWidget({
     : summary.wonDeals > 0;
 
   return (
-    <Card className="border border-border/70 bg-card shadow-sm h-full flex flex-col justify-between">
+    <Card className="border border-border/70 bg-card  h-full flex flex-col justify-between">
       <CardHeader className="pb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">

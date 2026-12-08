@@ -118,7 +118,7 @@ export const SVGFunnelChart = memo(function SVGFunnelChart({
               fontSize={12}
               fontWeight={700}
               fontFamily="Inter, system-ui, sans-serif"
-              className="pointer-events-none drop-shadow-sm select-none"
+              className="pointer-events-none  select-none"
             >
               {labelText}
             </text>

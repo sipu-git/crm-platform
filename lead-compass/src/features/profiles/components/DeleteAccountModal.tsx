@@ -48,7 +48,7 @@ export function DeleteAccountModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="delete-account-title"
-                className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-float)]"
+                className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 "
                 onMouseDown={(event) => event.stopPropagation()}
             >
                 <button

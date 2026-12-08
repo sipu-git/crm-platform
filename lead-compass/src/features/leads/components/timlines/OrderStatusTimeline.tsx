@@ -82,7 +82,7 @@ export const OrderStatusTimeline = memo(function OrderStatusTimeline({
                             className={[
                                 "relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2",
                                 "transition-all duration-300",
-                                isCurrent ? "scale-110 shadow-md" : "",
+                                isCurrent ? "scale-110 " : "",
                                 isUpcoming ? "opacity-70" : "",
                             ].join(" ")}
                             style={{

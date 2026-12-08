@@ -2,6 +2,7 @@ import { lazy, memo, Suspense, useCallback, useMemo, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import InvoiceTotals from "@/features/invoices/components/InvoiceTotals";
 import { formatInvoiceAmount } from "@/features/invoices/components/invoice-detail.utils";
 import {
@@ -151,42 +152,42 @@ function InvoiceLineItems({
             </div>
           ) : (
             <div className="overflow-x-auto rounded-md border">
-              <table className="w-max min-w-full border-collapse text-sm" aria-label="Invoice item details">
-                <thead>
-                  <tr className="border-b bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
-                    <th scope="col" className="sticky left-0 z-20 min-w-36 bg-muted/80 px-3 py-3 font-medium">
+              <Table className="w-max min-w-full border-collapse text-sm" aria-label="Invoice item details">
+                <TableHeader>
+                  <TableRow className="border-b-[0.5px] bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                    <TableHead scope="col" className="sticky left-0 z-20 min-w-36 bg-muted/80 px-3 py-3 font-medium">
                       Item
-                    </th>
+                    </TableHead>
                     {items.map((item, index) => (
-                      <th key={item.id} scope="col" className="min-w-48 max-w-64 px-3 py-3 align-top font-medium normal-case tracking-normal text-foreground">
+                      <TableHead key={item.id} scope="col" className="min-w-48 max-w-64 px-3 py-3 align-top font-medium normal-case tracking-normal text-foreground">
                         <span className="mb-1 block text-[10px] uppercase tracking-wide text-muted-foreground">
                           Item {index + 1}
                         </span>
                         <span className="block whitespace-normal break-words text-sm">{item.description}</span>
-                      </th>
+                      </TableHead>
                     ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y-[0.5px]">
                   {detailRows.map((row) => (
-                    <tr key={row.key}>
-                      <th scope="row" className="sticky left-0 z-10 whitespace-nowrap bg-card px-3 py-2.5 text-left font-medium text-muted-foreground">
+                    <TableRow key={row.key}>
+                      <TableHead scope="row" className="sticky left-0 z-10 whitespace-nowrap bg-card px-3 py-2.5 text-left font-medium text-muted-foreground">
                         {row.label}
-                      </th>
+                      </TableHead>
                       {items.map((item) => (
-                        <td key={item.id} className={`px-3 py-2.5 tabular-nums ${row.key === "total" ? "font-semibold text-foreground" : "text-foreground"}`}>
+                        <TableCell key={item.id} className={`px-3 py-2.5 tabular-nums ${row.key === "total" ? "font-semibold text-foreground" : "text-foreground"}`}>
                           {row.value(item)}
-                        </td>
+                        </TableCell>
                       ))}
-                    </tr>
+                    </TableRow>
                   ))}
                   {isDraft && (
-                    <tr className="border-t bg-muted/20">
-                      <th scope="row" className="sticky left-0 z-10 bg-muted/40 px-3 py-2.5 text-left font-medium text-muted-foreground">
+                    <TableRow className="border-t-[0.5px] bg-muted/20">
+                      <TableHead scope="row" className="sticky left-0 z-10 bg-muted/40 px-3 py-2.5 text-left font-medium text-muted-foreground">
                         Actions
-                      </th>
+                      </TableHead>
                       {items.map((item) => (
-                        <td key={item.id} className="px-3 py-2">
+                        <TableCell key={item.id} className="px-3 py-2">
                           <div className="flex items-center gap-1">
                             <Button
                               size="icon"
@@ -207,12 +208,12 @@ function InvoiceLineItems({
                               <Trash2 className="h-4 w-4 text-destructive" />
                             </Button>
                           </div>
-                        </td>
+                        </TableCell>
                       ))}
-                    </tr>
+                    </TableRow>
                   )}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
 

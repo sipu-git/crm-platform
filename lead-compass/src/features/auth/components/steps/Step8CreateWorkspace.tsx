@@ -70,7 +70,7 @@ export const Step8CreateWorkspace: React.FC<Props> = ({ formData, resetWizard, o
   return (
     <form onSubmit={handleFinalSubmit} className="space-y-6 text-center">
       <div className="py-4">
-        <div className="mx-auto w-16 h-16 bg-gradient-to-tr from-indigo-600 via-purple-600 to-indigo-500 rounded-2xl flex items-center justify-center text-white shadow-[0_0_30px_rgba(99,102,241,0.5)] border border-indigo-400/30 mb-4 animate-pulse">
+        <div className="mx-auto w-16 h-16 bg-primary rounded-2xl flex items-center justify-center text-white  border border-indigo-400/30 mb-4 animate-pulse">
           <Rocket className="h-8 w-8" />
         </div>
         <div className="text-indigo-400 font-bold text-xs tracking-widest uppercase mb-1">
@@ -117,7 +117,7 @@ export const Step8CreateWorkspace: React.FC<Props> = ({ formData, resetWizard, o
         <button
           type="submit"
           disabled={submitting}
-          className="group px-10 py-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-500 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold rounded-xl text-base shadow-[0_0_30px_rgba(99,102,241,0.5)] hover:shadow-[0_0_40px_rgba(99,102,241,0.7)] transition-all duration-300 transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:hover:scale-100"
+          className="group border border-border/70 px-10 py-4 bg-primary text-white font-extrabold rounded-xl text-base transition-colors flex items-center justify-center gap-2.5 disabled:opacity-50"
         >
           {submitting ? (
             <>

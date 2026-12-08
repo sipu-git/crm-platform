@@ -70,7 +70,7 @@ export default function SignupWizard() {
       </header>
 
       {/* Main Dark Glass Wizard Card */}
-      <main className="relative z-10 max-w-3xl w-full mx-auto my-6 bg-[#0D1021]/90 backdrop-blur-xl rounded-2xl border border-indigo-500/20 shadow-[0_0_50px_rgba(0,0,0,0.8)] overflow-hidden">
+      <main className="relative z-10 max-w-3xl w-full mx-auto my-6 bg-[#0D1021]/90 backdrop-blur-xl rounded-2xl border border-indigo-500/20  overflow-hidden">
         {/* Step Progress Bar Header */}
         <div className="bg-[#0A0C19]/80 border-b border-indigo-500/15 px-4 sm:px-6 py-5">
           <div className="flex items-center justify-between">
@@ -91,7 +91,7 @@ export default function SignupWizard() {
                       className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${isCompleted
                           ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-400'
                           : isCurrent
-                            ? 'bg-gradient-to-tr from-indigo-600 to-purple-600 text-white shadow-[0_0_15px_rgba(99,102,241,0.5)] ring-4 ring-indigo-500/20 scale-105'
+                            ? 'bg-primary text-white  ring-4 ring-indigo-500/20 scale-105'
                             : 'bg-slate-900/60 border border-slate-700/60 text-slate-400'
                         }`}
                     >

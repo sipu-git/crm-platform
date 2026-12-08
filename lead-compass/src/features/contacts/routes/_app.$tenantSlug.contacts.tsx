@@ -1,3 +1,4 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 // features/contacts/pages/ContactsPage.tsx
 import { useState } from "react";
 import { toast } from "sonner";
@@ -50,29 +51,29 @@ export default function ContactsPage() {
         )}
 
         {!!contacts.length && (
-          <div className="overflow-hidden rounded-md border bg-card">
+          <div className="overflow-hidden  rounded-md border-[0.5] bg-card">
             <div className="overflow-x-auto scroller-hide rounded-lg border bg-card">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
-                  <tr>
-                    <th className="px-3 py-2 font-medium">Name</th>
-                    <th className="px-3 py-2 font-medium">Designation</th>
-                    <th className="px-3 py-2 font-medium">Email</th>
-                    <th className="px-3 py-2 font-medium">Phone</th>
-                    <th className="px-3 py-2 font-medium">Leads</th>
-                    <th className="px-3 py-2 font-medium" >Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
+              <Table className="w-full text-sm">
+                <TableHeader className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
+                  <TableRow>
+                    <TableHead className="px-3 py-2 font-medium">Name</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Designation</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Email</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Phone</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Leads</TableHead>
+                    <TableHead className="px-3 py-2 font-medium" >Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y-[0.5px]">
                   {contacts.map((contact) => (
-                    <tr key={contact.id} className="hover:bg-muted/40">
-                      <td className="px-3 py-3 font-medium">
+                    <TableRow key={contact.id} className="hover:bg-muted/40">
+                      <TableCell className="px-3 py-3 font-medium">
                         {formatFullName(contact.first_name, contact.last_name)}
-                      </td>
-                      <td className="px-3 py-3 text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="px-3 py-3 text-muted-foreground">
                         {contact.designation || "—"}
-                      </td>
-                      <td className="px-3 py-3 text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="px-3 py-3 text-muted-foreground">
                         {contact.email ? (
                           <span className="inline-flex items-center gap-1">
                             <Mail className="h-3.5 w-3.5" />
@@ -81,8 +82,8 @@ export default function ContactsPage() {
                         ) : (
                           "—"
                         )}
-                      </td>
-                      <td className="px-3 py-3 text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="px-3 py-3 text-muted-foreground">
                         {contact.phone ? (
                           <span className="inline-flex items-center gap-1">
                             <Phone className="h-3.5 w-3.5" />
@@ -91,11 +92,11 @@ export default function ContactsPage() {
                         ) : (
                           "—"
                         )}
-                      </td>
-                      <td className="px-3 py-3">
+                      </TableCell>
+                      <TableCell className="px-3 py-3">
                         {contact._count?.lead ?? 0}
-                      </td>
-                      <td className="px-3 py-3">
+                      </TableCell>
+                      <TableCell className="px-3 py-3">
                         <Button
                           size="icon"
                           variant="ghost"
@@ -103,11 +104,11 @@ export default function ContactsPage() {
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </div>
         )}

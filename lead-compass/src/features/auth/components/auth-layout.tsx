@@ -12,7 +12,6 @@ export function AuthLayout({
   return (
     <div className="grid min-h-screen w-full lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-primary lg:block">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.18),transparent_50%),radial-gradient(circle_at_80%_70%,rgba(255,255,255,0.12),transparent_50%)]" />
         <div className="relative z-10 flex h-full flex-col justify-between p-12 text-primary-foreground">
           <div className="flex items-center gap-2">
             <img src="/favicon.ico" alt="Clearview CRM" className="h-9 w-9" />

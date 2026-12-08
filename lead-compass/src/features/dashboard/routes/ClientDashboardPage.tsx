@@ -1,7 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import {
   FileText,
-  FolderKanban,
   ReceiptText,
   ArrowRight,
   Clock,
@@ -9,7 +8,6 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { useInvoices } from "@/features/invoices/hooks/useInvoices";
-import { useClientProjects } from "@/features/projects/hooks/useClientProjects";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader, TableSkeleton } from "@/components/ui-kit";
 import { InvoiceList } from "@/features/invoices/components/InvoiceList";
@@ -43,21 +41,17 @@ function daysUntil(dateStr: string) {
 export default function ClientDashboardPage() {
   const { tenantSlug = "" } = useParams();
   const invoices = useInvoices();
-  const projects = useClientProjects();
   const outstanding = (invoices.data ?? []).filter(
     (invoice) => invoice.status !== "PAID" && invoice.status !== "CANCELLED",
   );
   const overdueCount = outstanding.filter((i) => daysUntil(i.due_date) < 0).length;
-  const activeProjects = (projects.data ?? []).filter(
-    (p) => p.status === "IN_PROGRESS" || p.status === "NOT_STARTED",
-  );
-  const isLoading = invoices.isLoading || projects.isLoading;
+  const isLoading = invoices.isLoading;
 
   return (
     <div>
       <PageHeader
         title="Your workspace"
-        description="A clear view of your projects, billing, and account updates."
+        description="A clear view of your billing and account updates."
       />
       <div className="space-y-6 p-6">
         {isLoading ? (
@@ -65,19 +59,7 @@ export default function ClientDashboardPage() {
         ) : (
           <>
             {/* Summary tiles */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <SummaryCard
-                icon={<FolderKanban className="h-4.5 w-4.5" />}
-                label="Projects"
-                value={projects.data?.length ?? 0}
-                sub={
-                  activeProjects.length > 0
-                    ? `${activeProjects.length} in progress`
-                    : "All wrapped up"
-                }
-                to={`/${tenantSlug}/projects`}
-                accent="text-primary bg-primary/10"
-              />
+            <div className="grid gap-4 sm:grid-cols-2">
               <SummaryCard
                 icon={<ReceiptText className="h-4.5 w-4.5" />}
                 label="Open invoices"
@@ -107,9 +89,9 @@ export default function ClientDashboardPage() {
             </div>
 
             {/* Detailed sections */}
-            <div className="grid gap-4 lg:grid-cols-5">
+            <div className="grid gap-4">
               {/* Billing details */}
-              <Card className="lg:col-span-3">
+              <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0">
                   <CardTitle className="text-base">Billing at a glance</CardTitle>
                   {outstanding.length > 0 && (
@@ -164,47 +146,6 @@ export default function ClientDashboardPage() {
                 </CardContent>
               </Card>
 
-              {/* Active projects preview */}
-              <Card className="lg:col-span-2">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                  <CardTitle className="text-base">Active projects</CardTitle>
-                  {activeProjects.length > 0 && (
-                    <Link
-                      to={`/${tenantSlug}/projects`}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                    >
-                      View all <ArrowRight className="h-3 w-3" />
-                    </Link>
-                  )}
-                </CardHeader>
-                <CardContent>
-                  {!activeProjects.length ? (
-                    <p className="py-8 text-center text-sm text-muted-foreground">
-                      No active projects right now.
-                    </p>
-                  ) : (
-                    <div className="space-y-2">
-                      {activeProjects.slice(0, 4).map((project) => (
-                        <Link
-                          key={project.id}
-                          to={`/${tenantSlug}/projects`}
-                          className="flex items-center justify-between gap-3 rounded-lg border border-border/70 p-3 text-sm transition-colors hover:border-border hover:bg-muted/40"
-                        >
-                          <span className="flex min-w-0 items-center gap-2.5 font-medium">
-                            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
-                              <FolderKanban className="h-4 w-4" />
-                            </span>
-                            <span className="truncate">{project.enquiry?.project_name}</span>
-                          </span>
-                          <span className="shrink-0 text-xs text-muted-foreground">
-                            {project.status.replaceAll("_", " ")}
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
             </div>
 
             {/* Real‑time invoice list for clients */}
@@ -237,7 +178,7 @@ function SummaryCard({
   return (
     <Link
       to={to}
-      className="group rounded-xl border bg-card p-4 shadow-xs transition-all hover:border-border hover:shadow-sm"
+      className="group rounded-xl border bg-card p-4  transition-all hover:border-border hover:"
     >
       <div className="flex items-center justify-between">
         <div className={`grid h-9 w-9 place-items-center rounded-lg ${accent}`}>{icon}</div>

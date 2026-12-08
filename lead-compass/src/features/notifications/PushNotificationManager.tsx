@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { api } from "@/api/client";
-import { requestPushToken, subscribeToForegroundMessages } from "./firebase";
 
 export function PushNotificationManager({ authenticated }: { authenticated: boolean }) {
   useEffect(() => {
@@ -10,6 +9,7 @@ export function PushNotificationManager({ authenticated }: { authenticated: bool
     let unsubscribe = () => undefined;
     void (async () => {
       try {
+        const { requestPushToken, subscribeToForegroundMessages } = await import("./firebase");
         const token = await requestPushToken();
         if (token) await api.post("/notifications/device-tokens", { token });
         unsubscribe = await subscribeToForegroundMessages((payload) => {

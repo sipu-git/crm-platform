@@ -77,7 +77,7 @@ export const Step5Departments: React.FC<Props> = ({ formData, updateFormData, on
                   onClick={() => toggleDept(dept)}
                   className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 flex items-center gap-2 border transform hover:-translate-y-0.5 active:scale-95 ${
                     selected
-                      ? 'bg-gradient-to-r from-indigo-600 to-purple-600 border-indigo-400 text-white shadow-[0_0_15px_rgba(99,102,241,0.4)]'
+                      ? 'bg-primary border-indigo-400 text-white '
                       : 'bg-[#13172E]/60 border-slate-700/80 text-slate-300 hover:text-white hover:border-indigo-500/50 hover:bg-[#181D3B]'
                   }`}
                 >
@@ -111,7 +111,7 @@ export const Step5Departments: React.FC<Props> = ({ formData, updateFormData, on
             <button
               type="button"
               onClick={addCustomDept}
-              className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-sm transition-all flex items-center gap-1.5 shadow-md"
+              className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-sm transition-all flex items-center gap-1.5 "
             >
               <Plus className="h-4 w-4" />
               Add
@@ -159,7 +159,7 @@ export const Step5Departments: React.FC<Props> = ({ formData, updateFormData, on
 
         <button
           type="submit"
-          className="px-8 py-3.5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl text-sm shadow-[0_0_20px_rgba(99,102,241,0.4)] hover:shadow-[0_0_25px_rgba(99,102,241,0.6)] transition-all flex items-center justify-center gap-2 group active:scale-[0.98]"
+          className="border border-border/70 px-8 py-3.5 bg-primary text-white font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 group"
         >
           Continue
           <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

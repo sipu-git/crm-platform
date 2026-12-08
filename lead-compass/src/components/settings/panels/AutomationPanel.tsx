@@ -1,3 +1,4 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import React, { useState } from "react";
 import { SettingsCard, Btn, Badge } from "@/components/settings/Common";
 import { Workflow, Sparkles, RefreshCw, CheckCircle2, Clock, AlertCircle, PlayCircle, Eye, ShieldCheck, UserCheck } from "lucide-react";
@@ -119,39 +120,39 @@ export default function AutomationPanel() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-border bg-muted/40 text-muted-foreground">
-                <tr>
-                  <th className="py-2.5 px-3 font-medium">Workflow</th>
-                  <th className="py-2.5 px-3 font-medium">Trigger Event</th>
-                  <th className="py-2.5 px-3 font-medium">Entity ID</th>
-                  <th className="py-2.5 px-3 font-medium">Status</th>
-                  <th className="py-2.5 px-3 font-medium">Started At</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+            <Table className="w-full text-left text-xs">
+              <TableHeader className="border-b border-border bg-muted/40 text-muted-foreground">
+                <TableRow>
+                  <TableHead className="py-2.5 px-3 font-medium">Workflow</TableHead>
+                  <TableHead className="py-2.5 px-3 font-medium">Trigger Event</TableHead>
+                  <TableHead className="py-2.5 px-3 font-medium">Entity ID</TableHead>
+                  <TableHead className="py-2.5 px-3 font-medium">Status</TableHead>
+                  <TableHead className="py-2.5 px-3 font-medium">Started At</TableHead>
+                  <TableHead className="py-2.5 px-3 font-medium text-right">Details</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-border">
                 {runs.map((run) => (
-                  <tr key={run.id} className="hover:bg-muted/30 transition-colors">
-                    <td className="py-3 px-3 font-medium text-foreground">
+                  <TableRow key={run.id} className="hover:bg-muted/30 transition-colors">
+                    <TableCell className="py-3 px-3 font-medium text-foreground">
                       <div className="flex items-center gap-1.5">
                         <Sparkles className="h-3.5 w-3.5 text-primary" />
                         <span>{run.workflow.replace(/_/g, " ")}</span>
                       </div>
-                    </td>
-                    <td className="py-3 px-3 font-mono text-[11px] text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="py-3 px-3 font-mono text-[11px] text-muted-foreground">
                       {run.event_type}
-                    </td>
-                    <td className="py-3 px-3 font-mono text-[11px] text-muted-foreground max-w-[140px] truncate" title={run.entity_id}>
+                    </TableCell>
+                    <TableCell className="py-3 px-3 font-mono text-[11px] text-muted-foreground max-w-[140px] truncate" title={run.entity_id}>
                       {run.entity_id}
-                    </td>
-                    <td className="py-3 px-3">
+                    </TableCell>
+                    <TableCell className="py-3 px-3">
                       {getStatusBadge(run.status)}
-                    </td>
-                    <td className="py-3 px-3 text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="py-3 px-3 text-muted-foreground">
                       {formatDate(run.created_at)}
-                    </td>
-                    <td className="py-3 px-3 text-right">
+                    </TableCell>
+                    <TableCell className="py-3 px-3 text-right">
                       <button
                         type="button"
                         onClick={() => setSelectedRun(run)}
@@ -160,11 +161,11 @@ export default function AutomationPanel() {
                       >
                         <Eye className="h-4 w-4" />
                       </button>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </SettingsCard>
@@ -172,7 +173,7 @@ export default function AutomationPanel() {
       {/* Detail Dialog for Run Result */}
       {selectedRun && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto">
+          <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6  space-y-4 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 className="text-sm font-semibold text-foreground">

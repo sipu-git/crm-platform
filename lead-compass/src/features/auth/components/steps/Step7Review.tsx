@@ -23,7 +23,7 @@ export const Step7Review: React.FC<Props> = ({ formData, goToStep, onSuccess, on
         </div>
         <div className="flex items-center justify-between">
           <h2 className="text-3xl font-extrabold text-white tracking-tight">Review workspace details</h2>
-          <span className="bg-emerald-500/10 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full border border-emerald-500/30 flex items-center gap-1 shadow-xs">
+          <span className="bg-emerald-500/10 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full border border-emerald-500/30 flex items-center gap-1 ">
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> 100% Ready
           </span>
         </div>
@@ -158,7 +158,7 @@ export const Step7Review: React.FC<Props> = ({ formData, goToStep, onSuccess, on
 
         <button
           type="submit"
-          className="px-8 py-3.5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl text-sm shadow-[0_0_20px_rgba(99,102,241,0.4)] hover:shadow-[0_0_25px_rgba(99,102,241,0.6)] transition-all flex items-center justify-center gap-2 group active:scale-[0.98]"
+          className="border border-border/70 px-8 py-3.5 bg-primary text-white font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 group"
         >
           Continue to Launch
           <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

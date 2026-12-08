@@ -40,9 +40,9 @@ export default function InfoCard({
                     : undefined
             }
             className={[
-                "rounded-xl border border-border bg-card p-4 shadow-sm",
+                "rounded-xl border border-border bg-card p-4 ",
                 isInteractive
-                    ? "cursor-pointer transition hover:shadow-md hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                    ? "cursor-pointer transition hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300"
                     : "",
                 className,
             ]

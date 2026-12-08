@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Search, Filter, Send, Sparkles } from "lucide-react";
+import { Plus, Search, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -13,60 +12,32 @@ interface EnquiriesToolbarProps {
   totalCount: number;
   onQueryChange: (value: string) => void;
   onStatusChange: (value: "ALL" | EnquiryStatus) => void;
+  onCreate: () => void;
 }
 
-export function EnquiriesToolbar({
-  query,
-  status,
-  visibleCount,
-  totalCount,
-  onQueryChange,
-  onStatusChange,
-}: EnquiriesToolbarProps) {
-
+export function EnquiriesToolbar({ query, status, visibleCount, totalCount, onQueryChange, onStatusChange, onCreate }: EnquiriesToolbarProps) {
   return (
-    <section className="rounded-2xl border bg-card shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(e) => onQueryChange(e.target.value)}
-              className="h-10 w-[280px] pl-9"
-              placeholder="Search enquiries"
-            />
-          </div>
-          <Select value={status} onValueChange={(v) => onStatusChange(v as "ALL" | EnquiryStatus)}>
-            <SelectTrigger className="h-10 w-[180px]">
-              <SelectValue placeholder="All statuses" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">All statuses</SelectItem>
-              {STATUS_ORDER.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {STATUS_META[s].label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {(query || status !== "ALL") && (
-            <span className="text-xs text-muted-foreground">
-              {visibleCount} of {totalCount} shown
-            </span>
-          )}
+    <div className="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative w-full sm:max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={query} onChange={(event) => onQueryChange(event.target.value)} className="pl-9" placeholder="Search people, company, or request" aria-label="Search enquiries" />
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm">
-            <Filter className="mr-2 h-4 w-4" />
-            Filter
-          </Button>
-          <Button size="sm" className="gap-2">
-            <Send className="h-4 w-4" />
-            Create enquiry
-          </Button>
-        </div>
+        <Select value={status} onValueChange={(value) => onStatusChange(value as "ALL" | EnquiryStatus)}>
+          <SelectTrigger className="w-full sm:w-44" aria-label="Filter by status">
+            <SlidersHorizontal className="mr-2 h-4 w-4 text-muted-foreground" />
+            <SelectValue placeholder="All statuses" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">All statuses</SelectItem>
+            {STATUS_ORDER.map((value) => <SelectItem key={value} value={value}>{STATUS_META[value].label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        {(query || status !== "ALL") && <span className="whitespace-nowrap text-xs text-muted-foreground">Showing {visibleCount} of {totalCount}</span>}
       </div>
-    </section>
+      <Button onClick={onCreate} className="shrink-0">
+        <Plus className="mr-2 h-4 w-4" /> Add enquiry
+      </Button>
+    </div>
   );
 }

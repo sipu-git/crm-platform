@@ -38,7 +38,7 @@ export const ActivityFeedWidget = memo(function ActivityFeedWidget({
 }) {
   if (isLoading) {
     return (
-      <Card className="border border-border/60 bg-card shadow-sm h-full">
+      <Card className="border border-border/60 bg-card  h-full">
         <CardHeader className="pb-3">
           <Skeleton className="h-5 w-32" />
           <Skeleton className="h-4 w-48" />
@@ -60,7 +60,7 @@ export const ActivityFeedWidget = memo(function ActivityFeedWidget({
 
   if (!activities || activities.length === 0) {
     return (
-      <Card className="border border-border/70 bg-card shadow-sm h-full flex flex-col justify-between">
+      <Card className="border border-border/70 bg-card  h-full flex flex-col justify-between">
         <CardHeader className="pb-3 flex flex-row items-start justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -89,7 +89,7 @@ export const ActivityFeedWidget = memo(function ActivityFeedWidget({
   const displayActivities = activities.slice(0, limit);
 
   return (
-    <Card className="border border-border/70 bg-card shadow-sm h-full flex flex-col justify-between">
+    <Card className="border border-border/70 bg-card  h-full flex flex-col justify-between">
       <CardHeader className="pb-3 flex flex-row items-start justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -122,7 +122,7 @@ export const ActivityFeedWidget = memo(function ActivityFeedWidget({
 
               return (
                 <div key={act.id} className="relative flex items-start gap-3 text-xs group">
-                  <span className="absolute -left-6 top-0.5 grid h-5 w-5 place-items-center rounded-full bg-card border border-border shadow-xs">
+                  <span className="absolute -left-6 top-0.5 grid h-5 w-5 place-items-center rounded-full bg-card border border-border ">
                     {icon}
                   </span>
                   <div className="flex-1 min-w-0 space-y-0.5">

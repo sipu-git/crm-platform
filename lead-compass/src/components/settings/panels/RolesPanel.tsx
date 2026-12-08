@@ -1,3 +1,4 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import React from "react";
 import { SettingsCard, StatusBadge, Button } from "@/components/settings/Common";
 import { Plus } from "lucide-react";
@@ -32,29 +33,29 @@ export default function RolesPanel() {
       </SettingsCard>
       <SettingsCard title="Permission matrix" desc="Example matrix for the Sales Executive role.">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                <th className="pb-3 font-medium">Module</th>
-                <th className="pb-3 font-medium">View</th>
-                <th className="pb-3 font-medium">Create</th>
-                <th className="pb-3 font-medium">Edit</th>
-                <th className="pb-3 font-medium">Delete</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
+          <Table className="w-full text-sm">
+            <TableHeader>
+              <TableRow className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <TableHead className="pb-3 font-medium">Module</TableHead>
+                <TableHead className="pb-3 font-medium">View</TableHead>
+                <TableHead className="pb-3 font-medium">Create</TableHead>
+                <TableHead className="pb-3 font-medium">Edit</TableHead>
+                <TableHead className="pb-3 font-medium">Delete</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-border">
               {PERMISSIONS.map((p) => (
-                <tr key={p}>
-                  <td className="py-2.5 font-medium text-foreground">{p}</td>
+                <TableRow key={p}>
+                  <TableCell className="py-2.5 font-medium text-foreground">{p}</TableCell>
                   {["view", "create", "edit", "delete"].map((a) => (
-                    <td key={a} className="py-2.5">
+                    <TableCell key={a} className="py-2.5">
                       <input type="checkbox" defaultChecked={a !== "delete" && p !== "Settings"} className="h-4 w-4 rounded border-border accent-primary" />
-                    </td>
+                    </TableCell>
                   ))}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </SettingsCard>
     </div>

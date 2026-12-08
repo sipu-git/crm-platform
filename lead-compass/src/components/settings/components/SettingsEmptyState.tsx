@@ -22,7 +22,7 @@ export function SettingsEmptyState({
 
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-card/50 px-6 py-16 text-center">
-      <div className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-muted text-muted-foreground shadow-sm">
+      <div className="mb-4 grid h-12 w-12 place-items-center rounded-2xl border border-border/70 bg-muted text-muted-foreground">
         <Search className="h-6 w-6" />
       </div>
       <h3 className="text-base font-semibold text-foreground">

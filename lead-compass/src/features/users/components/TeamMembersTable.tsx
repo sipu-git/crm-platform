@@ -65,7 +65,7 @@ export function TeamMembersTable({
     onClearFilters,
 }: Props) {
     return (
-        <div className="rounded-md border bg-card shadow-sm overflow-hidden">
+        <div className="rounded-md border bg-card  overflow-hidden">
             <div className="max-h-[65vh] overflow-auto">
                 <Table>
                     <TableHeader className="sticky top-0 z-10 bg-card/95 backdrop-blur supports-backdrop-filter:bg-card/80">
@@ -180,7 +180,7 @@ export function TeamMembersTable({
                                                 <DropdownMenuTrigger asChild>
                                                     <button
                                                         type="button"
-                                                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition-all hover:shadow-xs hover:scale-[1.02] active:scale-[0.98] cursor-pointer ${ROLE_STYLES[u.role] ?? DEFAULT_ROLE_STYLE
+                                                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer ${ROLE_STYLES[u.role] ?? DEFAULT_ROLE_STYLE
                                                             }`}
                                                         aria-label={`Change role for ${displayName}`}
                                                     >

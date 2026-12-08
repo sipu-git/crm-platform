@@ -190,7 +190,7 @@ function EditInviteDialog({ invite, onOpenChange }: EditDialogProps) {
 
 function InvitationCardSkeleton() {
   return (
-    <div className="space-y-3 rounded-xl border bg-card p-4 shadow-sm">
+    <div className="space-y-3 rounded-xl border bg-card p-4 ">
       <div className="flex items-start gap-3">
         <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
         <div className="flex-1 space-y-2">
@@ -229,9 +229,9 @@ const InvitationCard = memo(function InvitationCard({
   const ringCls = ROLE_RING[invite.role] ?? DEFAULT_ROLE_RING;
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+    <div className="overflow-hidden rounded-xl border bg-card ">
       {/* Amber stripe signals "pending" */}
-      <div className="h-1 w-full bg-gradient-to-r from-amber-400/60 via-amber-500/40 to-transparent" />
+      <div className="h-1 w-full bg-muted" />
 
       <div className="space-y-3 p-4">
         <div className="flex items-start gap-3">

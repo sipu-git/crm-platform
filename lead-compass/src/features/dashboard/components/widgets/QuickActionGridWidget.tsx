@@ -175,7 +175,7 @@ export function QuickActionGridWidget({
   };
 
   return (
-    <Card className="border border-border/70 bg-card shadow-sm h-full flex flex-col justify-between">
+    <Card className="border border-border/70 bg-card  h-full flex flex-col justify-between">
       <CardHeader className="pb-3">
         <CardTitle className="text-base font-semibold">{title}</CardTitle>
         <CardDescription className="text-xs">{subtitle}</CardDescription>
@@ -187,7 +187,7 @@ export function QuickActionGridWidget({
             <button
               key={action.id}
               onClick={() => handleClick(action)}
-              className="group flex flex-col justify-between p-3.5 rounded-xl border border-border/60 bg-card hover:bg-muted/40 hover:border-border text-left transition-all duration-150 hover:shadow-xs"
+              className="group flex flex-col justify-between p-3.5 rounded-xl border border-border/60 bg-card hover:bg-muted/40 hover:border-border text-left transition-all duration-150 hover:"
             >
               <div className="flex items-center justify-between w-full">
                 <div className="grid h-8 w-8 place-items-center rounded-lg bg-muted/80 group-hover:bg-background border border-border/40 transition-colors">

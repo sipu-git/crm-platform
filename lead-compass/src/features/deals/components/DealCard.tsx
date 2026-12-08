@@ -31,8 +31,8 @@ function DealCard({ deal, tenantSlug, dragging, health, isAnalyzing, onAnalyze }
     <Link
       to={`/${tenantSlug}/deals/${deal.id}`}
       onClick={(event) => dragging && event.preventDefault()}
-      className={`block rounded-md border bg-card p-3 shadow-sm transition-shadow hover:shadow ${
-        dragging ? "cursor-grabbing shadow-lg ring-2 ring-primary/40" : "cursor-grab"
+      className={`block rounded-md border border-border/70 bg-card p-3 transition-colors hover:border-border ${
+        dragging ? "cursor-grabbing ring-2 ring-primary/40" : "cursor-grab"
       }`}
     >
       <div className="mb-1.5 flex items-start justify-between gap-2">

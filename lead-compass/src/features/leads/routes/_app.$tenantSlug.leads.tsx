@@ -1,3 +1,4 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 // features/leads/leads.page.tsx
 import { useEffect, useMemo, useState } from "react";
 import { PageHeader, EmptyState, TableSkeleton } from "@/components/ui-kit";
@@ -106,39 +107,39 @@ export default function LeadsPage() {
         )}
 
         {filtered.length > 0 && (
-          <div className="overflow-hidden rounded-md border bg-card">
+          <div className="overflow-hidden rounded-md border-[0.5] bg-card">
             <div className="overflow-x-auto scroller-hide rounded-lg border bg-card">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
-                  <tr>
-                    <th className="px-3 py-2 font-medium">Name</th>
-                    <th className="px-3 py-2 font-medium">Company</th>
-                    <th className="px-3 py-2 font-medium">Designation</th>
-                    <th className="px-3 py-2 font-medium">Source</th>
-                    <th className="px-3 py-2 font-medium">Status</th>
-                    <th className="px-3 py-2 font-medium">Email</th>
-                    <th className="px-3 py-2 font-medium">Phone</th>
-                    <th className="px-3 py-2 font-medium">Project</th>
-                    <th className="px-3 py-2 font-medium">Project type</th>
-                    <th className="px-3 py-2 font-medium">Assignee</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
+              <Table className="w-full text-sm">
+                <TableHeader className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
+                  <TableRow>
+                    <TableHead className="px-3 py-2 font-medium">Name</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Company</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Designation</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Source</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Status</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Email</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Phone</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Project</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Project type</TableHead>
+                    <TableHead className="px-3 py-2 font-medium">Assignee</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y-[0.5px]">
                   {filtered.map((l) => (
-                    <tr
+                    <TableRow
                       key={l.id}
                       className="cursor-pointer hover:bg-muted/40"
                       onClick={() => navigate(`/${tenantSlug}/lead/${l.id}`)}
                     >
-                      <td className="px-3 py-2 font-medium">
+                      <TableCell className="px-3 py-2 font-medium">
                         {[l.contact?.first_name, l.contact?.last_name].filter(Boolean).join(" ") || "—"}
-                      </td>
-                      <td className="px-3 py-2 text-muted-foreground">{l.company_name}</td>
-                      <td className="px-3 py-2 text-muted-foreground">{l.contact?.designation || "—"}</td>
-                      <td className="px-3 py-2 capitalize text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="px-3 py-2 text-muted-foreground">{l.company_name}</TableCell>
+                      <TableCell className="px-3 py-2 text-muted-foreground">{l.contact?.designation || "—"}</TableCell>
+                      <TableCell className="px-3 py-2 capitalize text-muted-foreground">
                         {l.source.toLowerCase()}
-                      </td>
-                      <td className="px-3 py-2">
+                      </TableCell>
+                      <TableCell className="px-3 py-2">
                         <span
                           className="inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize"
                           style={{
@@ -148,16 +149,16 @@ export default function LeadsPage() {
                         >
                           {l.status.toLowerCase()}
                         </span>
-                      </td>
-                      <td className="px-3 py-2 text-muted-foreground">{l.contact?.email || "—"}</td>
-                      <td className="px-3 py-2 text-muted-foreground">{l.contact?.phone || "—"}</td>
-                      <td className="px-3 py-2 text-muted-foreground">{l.project_name || "—"}</td>
-                      <td className="px-3 py-2 capitalize text-muted-foreground">{l.project_type?.replaceAll("_", " ") || "—"}</td>
-                      <td className="px-3 py-2 text-muted-foreground">{l.assignee?.full_name || "Unassigned"}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="px-3 py-2 text-muted-foreground">{l.contact?.email || "—"}</TableCell>
+                      <TableCell className="px-3 py-2 text-muted-foreground">{l.contact?.phone || "—"}</TableCell>
+                      <TableCell className="px-3 py-2 text-muted-foreground">{l.project_name || "—"}</TableCell>
+                      <TableCell className="px-3 py-2 capitalize text-muted-foreground">{l.project_type?.replaceAll("_", " ") || "—"}</TableCell>
+                      <TableCell className="px-3 py-2 text-muted-foreground">{l.assignee?.full_name || "Unassigned"}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </div>
         )}

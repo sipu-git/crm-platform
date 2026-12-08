@@ -223,7 +223,7 @@ export function TeamInviteMemberDialog({ open, onOpenChange }: Props) {
 
                     {/* Search results dropdown */}
                     {showDropdown && (
-                        <div className="absolute z-50 mt-1 w-full rounded-lg border bg-popover shadow-md max-h-48 overflow-auto">
+                        <div className="absolute z-50 mt-1 w-full rounded-lg border bg-popover  max-h-48 overflow-auto">
                             {searchResults.map(person => (
                                 <button
                                     key={person.id}

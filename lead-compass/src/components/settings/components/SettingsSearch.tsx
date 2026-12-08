@@ -44,7 +44,7 @@ export function SettingsSearch({
         onChange={(e) => onQueryChange(e.target.value)}
         placeholder={placeholder}
         aria-label="Search settings"
-        className="h-9 w-full rounded-lg bg-background pl-8 pr-14 text-xs shadow-none transition-colors focus-visible:ring-1 focus-visible:ring-primary"
+        className="h-9 w-full rounded-lg bg-background pl-8 pr-14 text-xs  transition-colors focus-visible:ring-1 focus-visible:ring-primary"
       />
       {query ? (
         <button

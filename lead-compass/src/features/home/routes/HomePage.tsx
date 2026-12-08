@@ -62,7 +62,6 @@ function HomePage() {
   const canSeeActivities = canSeeModule("activities");
   const canSeeContacts = canSeeModule("contacts");
   const canSeeCompanies = canSeeModule("company");
-  const canSeeProjects = canSeeModule("projects");
   const canSeeCommunications = canSeeModule("communications");
 
   const {
@@ -120,7 +119,6 @@ function HomePage() {
         activities: canSeeActivities,
         contacts: canSeeContacts,
         company: canSeeCompanies,
-        projects: canSeeProjects,
       }),
     [
       tenantSlug,
@@ -130,7 +128,6 @@ function HomePage() {
       canSeeActivities,
       canSeeContacts,
       canSeeCompanies,
-      canSeeProjects,
     ],
   );
 
@@ -194,7 +191,6 @@ function HomePage() {
             canManageActivities={canSeeActivities}
             canManageContacts={canSeeContacts}
             canManageCompanies={canSeeCompanies}
-            canManageProjects={canSeeProjects}
             onNewLead={openLeadDialog}
             onNewInvoice={openInvoiceDialog}
           />

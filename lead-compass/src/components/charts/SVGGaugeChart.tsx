@@ -119,7 +119,6 @@ export const SVGGaugeChart = memo(function SVGGaugeChart({
 
     return {
       path: `M ${baseX1} ${baseY1} L ${tipX} ${tipY} L ${baseX2} ${baseY2} Z`,
-      shadowPath: `M ${baseX1} ${baseY1 + 2} L ${tipX} ${tipY + 2} L ${baseX2} ${baseY2 + 2} Z`,
       cx,
       cy,
       r,
@@ -143,9 +142,6 @@ export const SVGGaugeChart = memo(function SVGGaugeChart({
             />
           );
         })}
-
-        {/* Needle shadow */}
-        <path d={needle.shadowPath} fill="rgba(0,0,0,0.15)" className="pointer-events-none" />
 
         {/* Needle body */}
         <path

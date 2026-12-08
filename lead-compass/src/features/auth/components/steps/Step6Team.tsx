@@ -1,3 +1,4 @@
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import React, { useState } from 'react';
 import { UserPlus, Trash2, Mail, Shield, ArrowLeft, CheckCircle, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
@@ -108,7 +109,7 @@ export const Step6Team: React.FC<Props> = ({ formData, updateFormData, onSuccess
         <button
           type="button"
           onClick={addInvite}
-          className="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-1.5 shadow-md"
+          className="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-1.5 "
         >
           <UserPlus className="h-4 w-4" />
           Add Teammate
@@ -123,24 +124,24 @@ export const Step6Team: React.FC<Props> = ({ formData, updateFormData, onSuccess
               <CheckCircle className="h-3.5 w-3.5" /> Email invites ready
             </span>
           </div>
-          <table className="w-full text-left text-sm">
-            <tbody className="divide-y divide-slate-800 bg-transparent">
+          <Table className="w-full text-left text-sm">
+            <TableBody className="divide-y-[0.5px] divide-slate-800 bg-transparent">
               {formData.team_invites.map((invite, index) => (
-                <tr key={index} className="hover:bg-[#181D3B] transition-colors">
-                  <td className="px-4 py-3">
+                <TableRow key={index} className="hover:bg-[#181D3B] transition-colors">
+                  <TableCell className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-bold flex items-center justify-center text-xs uppercase">
                         {invite.email.slice(0, 2)}
                       </div>
                       <span className="font-medium text-white">{invite.email}</span>
                     </div>
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 border border-indigo-500/30 text-indigo-300">
                       {invite.role}
                     </span>
-                  </td>
-                  <td className="px-4 py-3 text-right">
+                  </TableCell>
+                  <TableCell className="px-4 py-3 text-right">
                     <button
                       type="button"
                       onClick={() => removeInvite(index)}
@@ -148,11 +149,11 @@ export const Step6Team: React.FC<Props> = ({ formData, updateFormData, onSuccess
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       ) : (
         <div className="text-center py-6 border border-dashed border-slate-700/80 rounded-xl bg-[#13172E]/40 text-slate-400 text-xs">
@@ -172,7 +173,7 @@ export const Step6Team: React.FC<Props> = ({ formData, updateFormData, onSuccess
 
         <button
           type="submit"
-          className="px-8 py-3.5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl text-sm shadow-[0_0_20px_rgba(99,102,241,0.4)] hover:shadow-[0_0_25px_rgba(99,102,241,0.6)] transition-all flex items-center justify-center gap-2 group active:scale-[0.98]"
+          className="border border-border/70 px-8 py-3.5 bg-primary text-white font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 group"
         >
           Continue
           <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

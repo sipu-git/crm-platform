@@ -91,7 +91,7 @@ export const AttentionWidget = React.memo(function AttentionWidget({
   ];
 
   return (
-    <Card className="h-full overflow-hidden border-border/70 shadow-sm">
+    <Card className="h-full overflow-hidden border-border/70">
       <CardHeader className="flex-row items-start justify-between space-y-0 pb-3">
         <div>
           <CardTitle className="text-base">Needs your attention</CardTitle>

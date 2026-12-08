@@ -120,7 +120,7 @@ export default function TeamPage() {
           description="Manage who has access to this workspace and their role."
           actions={
             canManage && (
-              <Button onClick={() => setInviteOpen(true)} className="shadow-sm w-full sm:w-auto">
+              <Button onClick={() => setInviteOpen(true)} className=" w-full sm:w-auto">
                 <UsersIcon className="mr-2 h-4 w-4" /> Invite Member
               </Button>
             )
@@ -132,7 +132,7 @@ export default function TeamPage() {
           <FormAlert alert={alert} onDismiss={dismiss} />
 
           {/* Single card holding every feature of the page */}
-          <Card className="overflow-hidden shadow-xs">
+          <Card className="overflow-hidden ">
             <CardHeader className="flex flex-col gap-3 border-b sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
                 <CardTitle className="text-base">
@@ -164,7 +164,7 @@ export default function TeamPage() {
                       value={query}
                       onChange={e => setQuery(e.target.value)}
                       placeholder="Search by name or email..."
-                      className="pl-9 bg-background shadow-sm"
+                      className="pl-9 bg-background "
                     />
                   </div>
 

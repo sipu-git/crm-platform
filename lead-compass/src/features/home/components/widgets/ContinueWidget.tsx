@@ -14,7 +14,7 @@ export const ContinueWidget = React.memo(function ContinueWidget({
 }) {
   const icons = { lead: Users, deal: BriefcaseBusiness, invoice: FileText };
   return (
-    <Card className="h-full border-border/70 shadow-sm">
+    <Card className="h-full border-border/70">
       <CardHeader className="pb-3">
         <CardTitle className="text-base">Continue where you left off</CardTitle>
         <CardDescription className="mt-1 text-xs">

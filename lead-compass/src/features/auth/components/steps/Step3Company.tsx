@@ -259,7 +259,7 @@ export const Step3Company: React.FC<Props> = ({
         <button
           type="submit"
           disabled={slugChecking || slugAvailable === false}
-          className="px-8 py-3.5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl text-sm shadow-[0_0_20px_rgba(99,102,241,0.4)] hover:shadow-[0_0_25px_rgba(99,102,241,0.6)] transition-all flex items-center justify-center gap-2 group active:scale-[0.98] disabled:opacity-50"
+          className="border border-border/70 px-8 py-3.5 bg-primary text-white font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 group disabled:opacity-50"
         >
           Continue
           <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

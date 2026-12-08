@@ -110,7 +110,7 @@ export function SettingsLayout() {
       />
 
       {/* Main Settings Card Layout */}
-      <Card className="border-border/80 bg-card shadow-sm overflow-hidden">
+      <Card className="border-border/80 bg-card  overflow-hidden">
         <CardContent className="p-0 flex min-h-[680px]">
           {/* Desktop Sidebar Navigation */}
           <SettingsSidebar

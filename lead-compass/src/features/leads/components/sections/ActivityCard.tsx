@@ -22,7 +22,7 @@ const TimelineItem = memo(function TimelineItem({
       )}
 
       {/* Icon node */}
-      <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-background bg-card text-muted-foreground shadow-sm">
+      <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-background bg-card text-muted-foreground ">
         {ACTIVITY_ICON[activity.type]}
       </span>
 

@@ -50,7 +50,7 @@ export function StickySaveBar({
 
   return (
     <div
-      className={`sticky bottom-4 z-20 mt-6 flex items-center justify-between gap-4 rounded-xl border border-border/80 bg-card/95 p-3.5 shadow-lg backdrop-blur-md transition-all ${className}`}
+      className={`sticky bottom-4 z-20 mt-6 flex items-center justify-between gap-4 rounded-xl border border-border/80 bg-card/95 p-3.5  backdrop-blur-md transition-all ${className}`}
       role="region"
       aria-label="Settings save bar"
     >
@@ -87,7 +87,7 @@ export function StickySaveBar({
           size="sm"
           onClick={handleSave}
           disabled={isSaving}
-          className="h-8 gap-1.5 text-xs shadow-sm"
+          className="h-8 gap-1.5 text-xs "
         >
           {isSaving ? (
             <>

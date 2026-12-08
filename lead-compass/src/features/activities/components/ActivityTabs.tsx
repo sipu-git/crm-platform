@@ -111,7 +111,7 @@ export function ActivityTab({ dealId, contactId, companyId,defaultAssigneeId }: 
                             key={tab.key}
                             onClick={() => setFilter(tab.key)}
                             className={`rounded-md px-3 py-1.5 font-medium transition-colors ${filter === tab.key
-                                ? "bg-background shadow-sm"
+                                ? "bg-background "
                                 : "text-muted-foreground hover:text-foreground"
                                 }`}
                         >

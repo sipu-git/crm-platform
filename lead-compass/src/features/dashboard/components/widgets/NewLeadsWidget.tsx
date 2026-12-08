@@ -35,7 +35,7 @@ export function NewLeadsWidget({leads = [],isLoading,scope,title = "Assigned Inb
 
   if (isLoading) {
     return (
-      <Card className="border border-border/60 bg-card shadow-sm h-full">
+      <Card className="border border-border/60 bg-card  h-full">
         <CardHeader className="pb-3">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-4 w-60" />
@@ -58,7 +58,7 @@ export function NewLeadsWidget({leads = [],isLoading,scope,title = "Assigned Inb
 
   if (!leads || leads.length === 0) {
     return (
-      <Card className="border border-border/70 bg-card shadow-sm h-full flex flex-col justify-between">
+      <Card className="border border-border/70 bg-card  h-full flex flex-col justify-between">
         <CardHeader className="pb-3 flex flex-row items-start justify-between">
           <div className="space-y-1">
             <CardTitle className="text-base font-semibold">{title}</CardTitle>
@@ -82,7 +82,7 @@ export function NewLeadsWidget({leads = [],isLoading,scope,title = "Assigned Inb
   const displayLeads = leads.slice(0, limit);
 
   return (
-    <Card className="border border-border/70 bg-card shadow-sm h-full flex flex-col justify-between">
+    <Card className="border border-border/70 bg-card  h-full flex flex-col justify-between">
       <CardHeader className="pb-3 flex flex-row items-start justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">

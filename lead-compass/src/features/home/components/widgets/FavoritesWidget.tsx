@@ -46,7 +46,7 @@ export const FavoritesWidget = React.memo(function FavoritesWidget({
   };
 
   return (
-    <Card className="h-full border-border/70 shadow-sm">
+    <Card className="h-full border-border/70">
       <CardHeader className="flex-row items-start justify-between space-y-0 pb-3">
         <div>
           <CardTitle className="text-base">Favorites</CardTitle>

@@ -52,7 +52,7 @@ const SCOPE_BADGES: Record<WidgetScope, { label: string; className: string }> = 
 export function KpiCard({ metric, isLoading }: { metric: KpiMetric; isLoading?: boolean }) {
   if (isLoading) {
     return (
-      <Card className="border border-border/60 bg-card shadow-sm">
+      <Card className="border border-border/60 bg-card ">
         <CardContent className="p-5 space-y-3">
           <div className="flex justify-between items-center">
             <Skeleton className="h-4 w-24" />
@@ -70,8 +70,8 @@ export function KpiCard({ metric, isLoading }: { metric: KpiMetric; isLoading?: 
   const scopeMeta = metric.scope ? SCOPE_BADGES[metric.scope] : null;
 
   return (
-    <Card className="group relative overflow-hidden border border-border/70 bg-card hover:border-border transition-all duration-200 hover:shadow-md">
-      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+    <Card className="group relative overflow-hidden border border-border/70 bg-card hover:border-border transition-all duration-200 hover:">
+      <div className="absolute top-0 left-0 right-0 h-[2px] bg-muted opacity-0 group-hover:opacity-100 transition-opacity" />
       <CardContent className="p-5 flex flex-col justify-between h-full space-y-3">
         {/* Top Header */}
         <div className="flex items-center justify-between">
