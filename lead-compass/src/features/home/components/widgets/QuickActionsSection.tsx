@@ -1,40 +1,12 @@
 import React, { lazy, Suspense, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  ArrowRight,
-  BriefcaseBusiness,
-  Building2,
-  CalendarDays,
-  CheckSquare,
-  ChevronDown,
-  FileText,
-  Users,
-} from "lucide-react";
+import {ArrowRight,BriefcaseBusiness,Building2,CalendarDays,CheckSquare,ChevronDown,FileText,Users,} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import {DropdownMenu,DropdownMenuContent,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
 import { useDeals } from "@/features/deals/hooks/useDeals";
 import type { Deal } from "@/features/deals/deal.types";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import {Dialog,DialogContent,DialogDescription,DialogHeader,DialogTitle} from "@/components/ui/dialog";
+import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue,} from "@/components/ui/select";
 
 const ActivityFormDialog = lazy(() =>
   import("@/features/activities/components/ActivityFormModal").then((module) => ({
