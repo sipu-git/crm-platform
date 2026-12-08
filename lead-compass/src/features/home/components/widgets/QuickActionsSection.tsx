@@ -14,16 +14,8 @@ const ActivityFormDialog = lazy(() =>
   })),
 );
 
-export const QuickActionsSection = React.memo(function QuickActionsSection({
-  tenantSlug,
-  canCreateLead,
-  canManageDeals,
-  canManageInvoices,
-  canManageActivities,
-  canManageContacts,
-  canManageCompanies,
-  onNewLead,
-  onNewInvoice,
+export const QuickActionsSection = React.memo(function QuickActionsSection({tenantSlug,canCreateLead,canManageDeals,
+  canManageInvoices,canManageActivities,canManageContacts,canManageCompanies,onNewLead,onNewInvoice,
 }: {
   tenantSlug: string;
   canCreateLead: boolean;
