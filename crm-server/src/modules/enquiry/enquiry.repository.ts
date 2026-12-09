@@ -29,13 +29,15 @@ export const enquiryRepository = {
         const where = {
             tenant_id: tenantId,
             ...(status ? { enquiryStatus: status as any } : {}),
-            ...(search ? { OR: [
-                { company_name: { contains: search, mode: "insensitive" as const } },
-                { first_name: { contains: search, mode: "insensitive" as const } },
-                { last_name: { contains: search, mode: "insensitive" as const } },
-                { email: { contains: search, mode: "insensitive" as const } },
-                { project_name: { contains: search, mode: "insensitive" as const } },
-            ] } : {}),
+            ...(search ? {
+                OR: [
+                    { company_name: { contains: search, mode: "insensitive" as const } },
+                    { first_name: { contains: search, mode: "insensitive" as const } },
+                    { last_name: { contains: search, mode: "insensitive" as const } },
+                    { email: { contains: search, mode: "insensitive" as const } },
+                    { project_name: { contains: search, mode: "insensitive" as const } },
+                ]
+            } : {}),
         };
         const skip = (page - 1) * limit;
         const [data, total] = await Promise.all([
@@ -43,6 +45,17 @@ export const enquiryRepository = {
             tx.enquiry.count({ where }),
         ]);
         return { data, meta: { total, page, limit, totalPages: Math.ceil(total / limit), hasNextPage: skip + data.length < total, hasPrevPage: page > 1 } };
+    },
+
+    async viewEnquirySummary(tx: PrismaClientTx, tenantId: string) {
+        const [total, approved, rejected, pending, inReview] = await Promise.all([
+            tx.enquiry.count({ where: { tenant_id: tenantId } }),
+            tx.enquiry.count({ where: { tenant_id: tenantId, enquiryStatus: ProjectEnquiryStatus.APPROVED } }),
+            tx.enquiry.count({ where: { tenant_id: tenantId, enquiryStatus: ProjectEnquiryStatus.REJECTED } }),
+            tx.enquiry.count({ where: { tenant_id: tenantId, enquiryStatus: ProjectEnquiryStatus.PENDING } }),
+            tx.enquiry.count({ where: { tenant_id: tenantId, enquiryStatus: ProjectEnquiryStatus.IN_REVIEW } }),
+        ]);
+        return { total, approved, rejected, pending, inReview };
     },
 
     findById(tx: PrismaClientTx, tenantId: string, enquiryId: string) {

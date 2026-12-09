@@ -12,6 +12,7 @@ const router = Router();
 router.post('/', validate({ body: enquirySchema }), enquiryController.createEnquiry);
 router.use(authGuard, tenantContext);
 router.get('/', requirePermission("enquires:read"), enquiryController.list);
+router.get('/summarize', requirePermission("enquires:read"), enquiryController.summary);
 router.get('/:id', requirePermission("enquires:read"), enquiryController.getById);
 router.patch('/approve/:id', requirePermission("enquires:write"), enquiryController.approve);
 router.patch('/reject/:id', requirePermission("enquires:write"), enquiryController.markRemoved);

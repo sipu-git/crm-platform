@@ -21,6 +21,10 @@ export const enquiryController = {
     return res.status(200).json(successResponse('Enquiries found', enquiries));
   },
 
+  async summary(req: Request, res: Response) {
+    const summary = await enquiryService.getEnquirySummary(req.auth!.tenantId);
+    return res.status(200).json(successResponse('Enquiry summary found', summary));
+  },
   async getById(req: Request, res: Response) {
     const { id } = req.params;
     if (!id) throw ApiError.badRequest('Enquiry id is required');
@@ -30,7 +34,7 @@ export const enquiryController = {
 
     return res.status(200).json(successResponse('Enquiry found', enquiry));
   },
-  
+
   async approve(req: Request, res: Response) {
     const { id } = req.params;
     if (!id) throw ApiError.badRequest('Enquiry id is required');
