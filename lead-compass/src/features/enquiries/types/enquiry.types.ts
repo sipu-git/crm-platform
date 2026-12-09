@@ -2,6 +2,14 @@ export type EnquiryStatus = "PENDING" | "IN_REVIEW" | "APPROVED" | "REJECTED";
 export type EnquirySource = "WEBSITE" | "SOCIAL" | "REFERRAL" | "COLD_CALL" | "EVENT" | "PARTNER";
 export type ProjectType = "Web_Application" | "Mobile_Application" | "Desktop_Application" | "SaaS_Platform" | "AI_ML_Application" | "Automation_System" | "IoT_Application"
 
+export interface EnquirySummary {
+  total: number;
+  pending: number;
+  inReview: number;
+  approved: number;
+  rejected: number;
+}
+
 export interface Enquiry {
   id: string;
   company_name?: string | null;

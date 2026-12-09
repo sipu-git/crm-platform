@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { EnquiryStatus } from "@/features/enquiries/types/enquiry.types";
-import { useEnquiries, useApproveEnquiry, useRejectEnquiry, useDeleteEnquiry } from "@/features/enquiries/hooks/useEnquiries";
+import { useEnquiries, useSummarizedEnquiries, useApproveEnquiry, useRejectEnquiry, useDeleteEnquiry } from "@/features/enquiries/hooks/useEnquiries";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { toast } from "sonner";
 import { handleApiError } from "@/lib/apiError";
@@ -12,10 +12,11 @@ export default function EnquiriesRoutePage() {
   const { mutateAsync: approve, isPending: isApprovePending } = useApproveEnquiry();
   const { mutateAsync: reject, isPending: isRejectPending } = useRejectEnquiry();
   const { mutateAsync: deleteEnquiry, isPending: isDeletePending } = useDeleteEnquiry();
+  const { data: summaryResponse } = useSummarizedEnquiries();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"ALL" | EnquiryStatus>("ALL");
   const [page, setPage] = useState(1);
-  const { data: enquiryResponse, isLoading, error } = useEnquiries({
+  const { data: enquiryResponse, isLoading, isFetching, error } = useEnquiries({
     page,
     limit: PAGE_SIZE,
     search: query.trim() || undefined,
@@ -23,6 +24,13 @@ export default function EnquiriesRoutePage() {
   });
   const enquiries = enquiryResponse?.data ?? [];
   const pagination = enquiryResponse?.meta ?? getClientPage(enquiries, page, PAGE_SIZE).meta;
+  const summary = summaryResponse ?? {
+    total: pagination.total,
+    pending: enquiries.filter((enquiry) => enquiry.enquiryStatus === "PENDING").length,
+    inReview: enquiries.filter((enquiry) => enquiry.enquiryStatus === "IN_REVIEW").length,
+    approved: enquiries.filter((enquiry) => enquiry.enquiryStatus === "APPROVED").length,
+    rejected: enquiries.filter((enquiry) => enquiry.enquiryStatus === "REJECTED").length,
+  };
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   const confirmDelete = async () => {
@@ -40,7 +48,9 @@ export default function EnquiriesRoutePage() {
   return (
     <EnquiriesPage
       enquiries={enquiries}
+      summary={summary}
       isLoading={isLoading}
+      isTableLoading={isFetching}
       isPending={isApprovePending || isRejectPending || isDeletePending}
       error={error}
       onApprove={(id) => approve(id, { onSuccess: () => toast.success("Enquiry approved"), onError: (err) => toast.error(handleApiError(err)) })}

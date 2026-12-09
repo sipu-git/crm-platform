@@ -9,7 +9,7 @@ import { setCurrentTenant } from "@/features/tenant/slice";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useProfile } from "@/features/profiles/hooks/useProfile";
 import type { AppRole } from "@/lib/permissionContract";
-import { getWorkspaceDashboardPath, getWorkspaceRole } from "@/features/auth/utils/workspaces";
+import { getWorkspaceDashboardPath, getWorkspaceHomePath, getWorkspaceRole } from "@/features/auth/utils/workspaces";
 import { CALENDAR_ACCESS_ROLES } from "@/app/navigation/role-navigation";
 import AppShell from "@/components/AppShell";
 
@@ -120,27 +120,19 @@ function RequireAuth() {
   return <AppShell tenantSlug={tenantSlug} tenant={profile?.tenant} />;
 }
 
-function RoleDashboard({ role }: { role: AppRole }) {
-  switch (role) {
-    case "SUPER_ADMIN":
-      return <SuperAdminDashboardPage />;
-    case "ADMIN":
-      return <AdminDashboardPage />;
-    case "MANAGER":
-      return <ManagerDashboardPage />;
-    case "SALES_REP":
-      return <SalesRepDashboardPage />;
-    case "FINANCE":
-      return <FinanceDashboardPage />;
-    case "CLIENT":
-      return <ClientDashboardPage />;
-  }
+function RoleHome() {
+  return <HomePage />;
 }
 
-function RoleHome() {
-  const { data: authResult } = useAuth();
-
-  return authResult?.user?.role === "CLIENT" ? <ClientDashboardPage /> : <HomePage />;
+function RoleDashboard({ role }: { role: AppRole }) {
+  switch (role) {
+    case "SUPER_ADMIN": return <SuperAdminDashboardPage />;
+    case "ADMIN": return <AdminDashboardPage />;
+    case "MANAGER": return <ManagerDashboardPage />;
+    case "SALES_REP": return <SalesRepDashboardPage />;
+    case "FINANCE": return <FinanceDashboardPage />;
+    case "CLIENT": return <ClientDashboardPage />;
+  }
 }
 
 function HomeRedirect() {
@@ -152,18 +144,18 @@ function HomeRedirect() {
   if (isLoading) return <FullPageSpinner />;
   if (isError || !authResult?.user) return <Navigate to="/login" replace />;
 
-  return <Navigate to={getWorkspaceDashboardPath(slug, authResult.user.role)} replace />;
+  const tenantSlug = authResult.tenant?.slug || slug;
+  return <Navigate to={getWorkspaceHomePath(tenantSlug)} replace />;
 }
 
 function RoleDashboardRedirect() {
   const { tenantSlug = "acme" } = useParams();
   const { data: authResult } = useAuth();
-
   if (!authResult?.user) return <Navigate to="/login" replace />;
   return <Navigate to={getWorkspaceDashboardPath(tenantSlug, authResult.user.role)} replace />;
 }
 
-function WorkspaceDashboard() {
+function WorkspaceDashboardRedirect() {
   const { workspaceRole: workspaceSegment } = useParams();
   const { data: authResult } = useAuth();
   const workspaceRole = getWorkspaceRole(workspaceSegment);
@@ -194,7 +186,7 @@ export function AppRoutes() {
           <Route path="home" element={<RoleHome />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="dashboard" element={<RoleDashboardRedirect />} />
-          <Route path="workspace/:workspaceRole/dashboard" element={<WorkspaceDashboard />} />
+          <Route path="workspace/:workspaceRole/dashboard" element={<WorkspaceDashboardRedirect />} />
 
           <Route
             path="leads"

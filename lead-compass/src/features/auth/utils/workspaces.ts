@@ -13,14 +13,14 @@ const SEGMENT_ROLES = new Map<string, AppRole>(
   APP_ROLES.map((role) => [WORKSPACE_SEGMENTS[role], role] as const),
 );
 
-export function getWorkspaceSegment(role: AppRole): string {
-  return WORKSPACE_SEGMENTS[role];
+export function getWorkspaceHomePath(tenantSlug: string): string {
+  return `/${encodeURIComponent(tenantSlug)}/home`;
+}
+
+export function getWorkspaceDashboardPath(tenantSlug: string, role: AppRole): string {
+  return `/${encodeURIComponent(tenantSlug)}/workspace/${WORKSPACE_SEGMENTS[role]}/dashboard`;
 }
 
 export function getWorkspaceRole(segment: string | undefined): AppRole | undefined {
   return segment ? SEGMENT_ROLES.get(segment) : undefined;
-}
-
-export function getWorkspaceDashboardPath(tenantSlug: string, role: AppRole): string {
-  return `/${encodeURIComponent(tenantSlug)}/workspace/${getWorkspaceSegment(role)}/dashboard`;
 }

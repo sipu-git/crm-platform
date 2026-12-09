@@ -45,14 +45,7 @@ export const AppSidebar = React.memo(function AppSidebar({ slug, workspaceName, 
     const { uploadLogo } = useProfileMutation();
     const canEditLogo = role === "ADMIN" || role === "SUPER_ADMIN";
 
-    const workspaceInitials =
-        (workspaceName || "Workspace")
-            .split(" ")
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((n) => n[0])
-            .join("")
-            .toUpperCase() || "W";
+    const workspaceInitials = (workspaceName || "Workspace").split(" ").filter(Boolean).slice(0, 2).map((n) => n[0]).join("").toUpperCase() || "W";
 
     return (
         <Sidebar collapsible="icon">
@@ -124,7 +117,9 @@ export const AppSidebar = React.memo(function AppSidebar({ slug, workspaceName, 
                         <SidebarGroupContent>
                             <SidebarMenu>
                                 {group.items.map((n) => {
-                                    const to = n.to === "dashboard" && role ? getWorkspaceDashboardPath(slug, role) : `/${slug}/${n.to}`;
+                                    const to = n.to === "dashboard" && role
+                                        ? getWorkspaceDashboardPath(slug, role)
+                                        : `/${slug}/${n.to}`;
                                     const active = pathname === to || pathname.startsWith(to + "/");
                                     const Icon = n.icon;
                                     const label = n.label;
@@ -137,6 +132,7 @@ export const AppSidebar = React.memo(function AppSidebar({ slug, workspaceName, 
                                                 </Link>
                                             </SidebarMenuButton>
                                         </SidebarMenuItem>
+                                        
                                     );
                                 })}
                             </SidebarMenu>

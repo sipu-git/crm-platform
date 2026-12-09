@@ -1,19 +1,16 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Check, Clock3, Inbox, Plus, UsersRound } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Inbox, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader, ListPagination } from "@/components/ui-kit";
 import type { EnquiriesPageProps } from "@/features/enquiries/utils/enquiries.constants";
-import { STATUS_META, STATUS_ORDER } from "@/features/enquiries/utils/enquiries.constants";
 import { EnquiriesToolbar } from "@/features/enquiries/components/EnquiriesToolbar";
 import { EnquiryFormDialog } from "@/features/enquiries/components/EnquiryFormDialog";
+import EnquiriesCharts from "@/features/enquiries/components/EnquiriesCharts";
 import EnquiriesPageSkeleton from "@/features/enquiries/components/EnquiriesPageSkeleton";
 
 const EnquiriesTable = lazy(() => import("./EnquiriesTable"));
 const DeleteEnquiryDialog = lazy(() => import("./EnquiriesDeleteDialog"));
-
-const statIcons = [Inbox, Clock3, UsersRound, Check];
 
 export default function EnquiriesPage(data: EnquiriesPageProps) {
   const [createOpen, setCreateOpen] = useState(false);
@@ -42,11 +39,7 @@ export default function EnquiriesPage(data: EnquiriesPageProps) {
   }
   if (data.isLoading) return <EnquiriesPageSkeleton />;
 
-  const counts = STATUS_ORDER.map((status) => data.enquiries.filter((row) => row.enquiryStatus === status).length);
-  const total = data.pagination.total;
-  const statValues = [total, counts[0] + counts[1], counts[2], counts[3]];
-  const statLabels = ["All enquiries", "Needs review", "Approved", "Closed"];
-  const statHints = ["In this workspace", "Pending or in review", "Ready for follow-up", "Rejected requests"];
+  const total = data.summary.total;
 
   return (
     <div className="space-y-6 pb-8">
@@ -56,25 +49,7 @@ export default function EnquiriesPage(data: EnquiriesPageProps) {
       />
 
       <div className="space-y-5 px-4 md:px-6">
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Enquiry summary">
-          {statValues.map((value, index) => {
-            const Icon = statIcons[index];
-            return (
-              <Card key={statLabels[index]} className="border-border shadow-none">
-                <CardContent className="flex items-start justify-between gap-3 p-4">
-                  <div>
-                    <p className="text-sm text-muted-foreground">{statLabels[index]}</p>
-                    <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{statHints[index]}</p>
-                  </div>
-                  <span className="grid h-9 w-9 place-items-center rounded-md border bg-muted/40 text-muted-foreground">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </section>
+        <EnquiriesCharts summary={data.summary} />
 
         <section className="overflow-hidden rounded-lg border bg-card">
           <EnquiriesToolbar
@@ -86,11 +61,11 @@ export default function EnquiriesPage(data: EnquiriesPageProps) {
             onStatusChange={data.onStatusChange}
             onCreate={() => setCreateOpen(true)}
           />
-          {visible.length ? (
+          {data.isTableLoading || visible.length ? (
             <Suspense fallback={<div className="h-56 animate-pulse bg-muted/30" />}>
               <EnquiriesTable
                 enquiries={visible}
-                isLoading={data.isLoading}
+                isLoading={data.isTableLoading}
                 isPending={data.isPending}
                 onApprove={data.onApprove}
                 onReject={data.onReject}

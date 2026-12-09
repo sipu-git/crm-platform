@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { enquiriesKeys } from "../keys/enquiries.keys";
 import { enquiriesApi } from "../apis/enquiries.api";
 import type { CreateEnquiryInput, Enquiry } from "../types/enquiry.types";
+import type { PaginatedResponse } from "@/lib/pagination";
 import { leadsKeys } from "@/features/leads/keys/leads.keys";
 import { contactsKeys } from "@/features/contacts/keys/contacts.keys";
 import { companiesKeys } from "@/features/companies/keys/companies.keys";
@@ -10,6 +11,16 @@ export function useEnquiries(params: { page: number; limit: number; search?: str
   return useQuery({
     queryKey: enquiriesKeys.list(params),
     queryFn: () => enquiriesApi.getPage(params),
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
+  });
+}
+
+export function useSummarizedEnquiries() {
+  return useQuery({
+    queryKey: enquiriesKeys.summarize(),
+    queryFn: () => enquiriesApi.getSummarized(),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
   });
@@ -31,6 +42,7 @@ export function useCreateEnquiry() {
     mutationFn: (input: CreateEnquiryInput) => enquiriesApi.create(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: enquiriesKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: enquiriesKeys.summarize() });
     },
   });
 }
@@ -40,8 +52,25 @@ export function useApproveEnquiry() {
   return useMutation({
     mutationFn: (id: string) => enquiriesApi.approve(id),
     onSuccess: (_data, id) => {
+      queryClient.setQueryData<Enquiry>(enquiriesKeys.detail(id), (current) =>
+        current
+          ? { ...current, enquiryStatus: "APPROVED", isApproved: true }
+          : current,
+      );
+      queryClient.setQueriesData<PaginatedResponse<Enquiry>>(
+        { queryKey: enquiriesKeys.lists() },
+        (current) => current
+          ? {
+              ...current,
+              data: current.data.map((enquiry) => enquiry.id === id
+                ? { ...enquiry, enquiryStatus: "APPROVED", isApproved: true }
+                : enquiry),
+            }
+          : current,
+      );
       queryClient.invalidateQueries({ queryKey: enquiriesKeys.detail(id) });
       queryClient.invalidateQueries({ queryKey: enquiriesKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: enquiriesKeys.summarize() });
       queryClient.invalidateQueries({ queryKey: leadsKeys.list() });
       queryClient.invalidateQueries({ queryKey: contactsKeys.list() });
       queryClient.invalidateQueries({ queryKey: companiesKeys.list() });
@@ -64,6 +93,7 @@ export function useRejectEnquiry() {
 
       queryClient.invalidateQueries({ queryKey: enquiriesKeys.detail(id) });
       queryClient.invalidateQueries({ queryKey: enquiriesKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: enquiriesKeys.summarize() });
       queryClient.invalidateQueries({ queryKey: leadsKeys.list() });
       queryClient.invalidateQueries({ queryKey: contactsKeys.list() });
       queryClient.invalidateQueries({ queryKey: companiesKeys.list() });
@@ -83,6 +113,7 @@ export function useDeleteEnquiry() {
       queryClient.removeQueries({ queryKey: enquiriesKeys.detail(id), exact: true });
 
       queryClient.invalidateQueries({ queryKey: enquiriesKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: enquiriesKeys.summarize() });
       queryClient.invalidateQueries({ queryKey: leadsKeys.list() });
       queryClient.invalidateQueries({ queryKey: contactsKeys.list() });
       queryClient.invalidateQueries({ queryKey: companiesKeys.list() });

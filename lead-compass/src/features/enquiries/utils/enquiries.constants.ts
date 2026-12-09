@@ -1,9 +1,11 @@
-import type { Enquiry, EnquiryStatus } from "@/features/enquiries/types/enquiry.types";
+import type { Enquiry, EnquiryStatus, EnquirySummary } from "@/features/enquiries/types/enquiry.types";
 import type { PaginationMeta } from "@/lib/pagination";
 
 export interface EnquiriesPageProps {
   enquiries: Enquiry[];
+  summary: EnquirySummary;
   isLoading: boolean;
+  isTableLoading: boolean;
   isPending: boolean;
   error?: Error | null;
   onApprove: (id: string) => void;

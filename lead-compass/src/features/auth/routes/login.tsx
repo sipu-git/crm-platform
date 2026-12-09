@@ -15,7 +15,7 @@ import { profilesApi } from "@/features/profiles/apis/profiles.api";
 import { profilesKeys } from "@/features/profiles/keys/profiles.keys";
 import { useAppDispatch } from "@/store/hooks";
 import { setCurrentTenant } from "@/features/tenant/slice";
-import { getWorkspaceDashboardPath } from "@/features/auth/utils/workspaces";
+import { getWorkspaceHomePath } from "@/features/auth/utils/workspaces";
 
 const EMPTY_FORM: LoginFormValues = { email: "", password: "" };
 
@@ -65,7 +65,7 @@ export default function LoginPage() {
         name: profile.tenant.name,
       }));
       queryClient.setQueryData(profilesKeys.current(), profile);
-      navigate(getWorkspaceDashboardPath(tenantSlug, authResult.user.role), { replace: true });
+      navigate(getWorkspaceHomePath(tenantSlug), { replace: true });
     } catch (err: any) {
       if (signedIn) {
         toast.error(err?.response?.data?.message || err?.message || "Unable to load your workspace.");
