@@ -98,7 +98,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <ApiConfigurator />
       <PushNotifications />
       {children}
-      <Toaster richColors position="top-right" />
+      <Toaster richColors position="top-center" />
     </Provider>
   );
 }

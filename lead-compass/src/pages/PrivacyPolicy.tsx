@@ -1,8 +1,11 @@
-export default function PrivacyPOlicy() {
+interface PrivacyPolicyContentProps {
+    showTitle?: boolean;
+}
+
+export function PrivacyPolicyContent({ showTitle = true }: PrivacyPolicyContentProps) {
     return (
-        <div className="min-h-screen bg-white px-6 py-12 text-gray-800">
-            <div className="mx-auto max-w-4xl">
-                <h1 className="mb-2 text-4xl font-bold">Privacy Policy</h1>
+        <div className="space-y-6 text-foreground">
+                {showTitle && <h1 className="mb-2 text-3xl font-bold">Privacy Policy</h1>}
 
                 <p className="mb-8 text-sm text-gray-500">
                     Last updated: September 22, 2026
@@ -137,7 +140,16 @@ export default function PrivacyPOlicy() {
                         </a>
                     </p>
                 </section>
-            </div>
         </div>
     )
+}
+
+export default function PrivacyPolicy() {
+    return (
+        <main className="min-h-screen bg-background px-6 py-12">
+            <article className="mx-auto max-w-4xl">
+                <PrivacyPolicyContent />
+            </article>
+        </main>
+    );
 }

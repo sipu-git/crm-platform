@@ -2,6 +2,10 @@ import React, { useState } from 'react';
 import type { SignupFormData } from '@/features/auth/types/signup.types';
 import { Plus, X, ArrowLeft, Check, Building, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
+import { signupStep5Schema } from '@/features/auth/validations/signup/step5.validation';
+import { toSignupFieldErrors } from '@/features/auth/validations/signup/field-errors';
+import { Heading2 } from '@/components/Headings/Heading2';
+import { Input } from '@/components/ui/input';
 
 interface Props {
   formData: SignupFormData;
@@ -22,12 +26,14 @@ const DEFAULT_DEPARTMENTS = [
 
 export const Step5Departments: React.FC<Props> = ({ formData, updateFormData, onSuccess, onBack }) => {
   const [customInput, setCustomInput] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const toggleDept = (dept: string) => {
     const current = formData.departments || [];
     const exists = current.includes(dept);
     const updated = exists ? current.filter((d) => d !== dept) : [...current, dept];
     updateFormData({ departments: updated });
+    if (updated.length) setErrors({});
   };
 
   const addCustomDept = (e: React.FormEvent) => {
@@ -40,31 +46,36 @@ export const Step5Departments: React.FC<Props> = ({ formData, updateFormData, on
       return;
     }
     updateFormData({ departments: [...current, cleaned] });
+    setErrors({});
     setCustomInput('');
   };
 
   const handleNext = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.departments || formData.departments.length === 0) {
-      toast.error('Please select at least one department');
+    const result = signupStep5Schema.safeParse(formData);
+    if (!result.success) {
+      setErrors(toSignupFieldErrors(result.error));
       return;
     }
+    setErrors({});
     onSuccess();
   };
 
   return (
     <form onSubmit={handleNext} className="space-y-6">
       <div>
-        <div className="text-indigo-400 font-bold text-xs tracking-widest uppercase mb-1">
+        <div className="text-sky-700 font-bold text-xs tracking-widest uppercase mb-1">
           STEP 5 OF 8
         </div>
-        <h2 className="text-3xl font-extrabold text-white tracking-tight">Select your company departments</h2>
-        <p className="text-sm text-slate-400 mt-1">Departments help organize lead routing, task assignments, and rep access.</p>
+        <Heading2 text="Select your company departments" />
+        <p className="text-sm text-slate-600 mt-1">Departments help organize lead routing, task assignments, and rep access.</p>
       </div>
+
+      {errors.departments && <p className="text-sm text-red-600" role="alert">{errors.departments}</p>}
 
       <div className="space-y-5">
         <div>
-          <label className="block text-xs font-bold uppercase text-slate-400 tracking-wider mb-3">
+          <label className="block text-xs font-bold uppercase text-slate-600 tracking-wider mb-3">
             Suggested Departments
           </label>
           <div className="flex flex-wrap gap-2.5">
@@ -77,13 +88,13 @@ export const Step5Departments: React.FC<Props> = ({ formData, updateFormData, on
                   onClick={() => toggleDept(dept)}
                   className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 flex items-center gap-2 border transform hover:-translate-y-0.5 active:scale-95 ${
                     selected
-                      ? 'bg-primary border-indigo-400 text-white '
-                      : 'bg-[#13172E]/60 border-slate-700/80 text-slate-300 hover:text-white hover:border-indigo-500/50 hover:bg-[#181D3B]'
+                      ? 'bg-primary border-sky-300 text-primary-foreground '
+                      : 'bg-sky-50/70 border-slate-200 text-slate-700 hover:text-slate-900 hover:border-sky-300 hover:bg-sky-100'
                   }`}
                 >
                   <div
                     className={`h-4.5 w-4.5 rounded-md flex items-center justify-center border transition-all ${
-                      selected ? 'bg-white/20 border-transparent text-white' : 'border-slate-600 bg-slate-900/60'
+                      selected ? 'bg-white/20 border-transparent text-slate-900' : 'border-slate-300 bg-white'
                     }`}
                   >
                     {selected && <Check className="h-3 w-3 stroke-[3]" />}
@@ -96,22 +107,22 @@ export const Step5Departments: React.FC<Props> = ({ formData, updateFormData, on
         </div>
 
         {/* Add custom department box */}
-        <div className="bg-[#13172E]/60 border border-indigo-500/20 rounded-xl p-4 space-y-2">
-          <label className="block text-xs font-semibold text-slate-300">
+        <div className="bg-sky-50/70 border border-sky-200 rounded-xl p-4 space-y-2">
+          <label className="block text-xs font-semibold text-slate-700">
             Need a custom department name?
           </label>
           <div className="flex gap-2">
-            <input
+            <Input
               type="text"
               value={customInput}
               onChange={(e) => setCustomInput(e.target.value)}
               placeholder="Enter custom department (e.g. Enterprise Sales)"
-              className="flex-1 rounded-xl bg-[#0B0E21] border border-slate-700 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 transition-all"
+              className="h-11 flex-1 rounded-xl bg-background"
             />
             <button
               type="button"
               onClick={addCustomDept}
-              className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-sm transition-all flex items-center gap-1.5 "
+              className="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-sm transition-all flex items-center gap-1.5 "
             >
               <Plus className="h-4 w-4" />
               Add
@@ -122,16 +133,16 @@ export const Step5Departments: React.FC<Props> = ({ formData, updateFormData, on
         {/* Selected Departments List */}
         {formData.departments && formData.departments.length > 0 && (
           <div className="pt-2">
-            <label className="block text-xs font-bold uppercase text-slate-400 tracking-wider mb-2">
+            <label className="block text-xs font-bold uppercase text-slate-600 tracking-wider mb-2">
               Selected ({formData.departments.length})
             </label>
             <div className="flex flex-wrap gap-2">
               {formData.departments.map((dept) => (
                 <span
                   key={dept}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-xs font-bold transition-all"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-100 border border-sky-300 text-sky-700 text-xs font-bold transition-all"
                 >
-                  <Building className="h-3 w-3 text-indigo-400" />
+                  <Building className="h-3 w-3 text-sky-700" />
                   {dept}
                   <button
                     type="button"
@@ -151,7 +162,7 @@ export const Step5Departments: React.FC<Props> = ({ formData, updateFormData, on
         <button
           type="button"
           onClick={onBack}
-          className="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors"
+          className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           Back
@@ -159,7 +170,7 @@ export const Step5Departments: React.FC<Props> = ({ formData, updateFormData, on
 
         <button
           type="submit"
-          className="border border-border/70 px-8 py-3.5 bg-primary text-white font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 group"
+          className="border border-border/70 px-8 py-3.5 bg-primary text-primary-foreground font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 group"
         >
           Continue
           <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

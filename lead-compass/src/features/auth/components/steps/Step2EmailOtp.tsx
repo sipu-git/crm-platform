@@ -1,8 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { KeyRound, Loader2, ArrowLeft, RefreshCw, Mail, ChevronRight } from 'lucide-react';
+import { KeyRound, ArrowLeft, RefreshCw, Mail, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { SignupFormData } from '@/features/auth/types/signup.types';
 import { sendSignupOtpApi, verifySignupOtpApi } from '@/features/auth/apis/signup.api';
+import { signupStep2Schema } from '@/features/auth/validations/signup/step2.validation';
+import { toSignupFieldErrors } from '@/features/auth/validations/signup/field-errors';
+import { Button } from '@/components/ui/button';
+import { Heading2 } from '@/components/Headings/Heading2';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 
 interface Props {
   formData: SignupFormData;
@@ -16,6 +22,7 @@ export const Step2EmailOtp: React.FC<Props> = ({ formData, updateFormData, onSuc
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [countdown, setCountdown] = useState(60);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     let timer: any;
@@ -41,10 +48,12 @@ export const Step2EmailOtp: React.FC<Props> = ({ formData, updateFormData, onSuc
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (otp.length !== 6) {
-      toast.error('Please enter a 6-digit verification code');
+    const validation = signupStep2Schema.safeParse({ email: formData.email, otp });
+    if (!validation.success) {
+      setErrors(toSignupFieldErrors(validation.error));
       return;
     }
+    setErrors({});
 
     setLoading(true);
     try {
@@ -66,47 +75,53 @@ export const Step2EmailOtp: React.FC<Props> = ({ formData, updateFormData, onSuc
   return (
     <form onSubmit={handleVerify} className="space-y-6">
       <div>
-        <div className="text-indigo-400 font-bold text-xs tracking-widest uppercase mb-1">
+        <div className="text-sky-700 font-bold text-xs tracking-widest uppercase mb-1">
           STEP 2 OF 8
         </div>
-        <h2 className="text-3xl font-extrabold text-white tracking-tight">Verify your email address</h2>
-        <p className="text-sm text-slate-400 mt-1">
-          We sent a 6-digit verification code to <span className="font-semibold text-slate-200">{formData.email}</span>.
+        <Heading2 text='Verify your email address' />
+        <p className="text-sm text-slate-600 mt-1">
+          We sent a 6-digit verification code to <span className="font-semibold text-slate-700">{formData.email}</span>.
         </p>
+        {errors.email && <p className="mt-1 text-xs text-red-600" role="alert">{errors.email}</p>}
       </div>
 
-      <div className="bg-[#13172E]/60 border border-indigo-500/20 rounded-2xl p-6 text-center space-y-5">
-        <div className="mx-auto w-14 h-14 bg-primary rounded-2xl flex items-center justify-center text-white  border border-indigo-400/30">
+      <div className="bg-sky-50/70 border border-sky-200 rounded-2xl p-6 text-center space-y-5">
+        <div className="mx-auto w-14 h-14 bg-primary rounded-2xl flex items-center justify-center text-slate-900  border border-sky-200">
           <KeyRound className="h-7 w-7" />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase text-slate-400 tracking-wider mb-3">
+          <label className="block text-xs font-semibold uppercase text-slate-600 tracking-wider mb-3">
             Enter 6-Digit Code
           </label>
-          <input
+          <Input
             type="text"
             maxLength={6}
             value={otp}
-            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+            onChange={(e) => {
+              setOtp(e.target.value.replace(/\D/g, ''));
+              setErrors((current) => ({ ...current, otp: '' }));
+            }}
             placeholder="123456"
-            className="w-56 text-center text-3xl font-mono tracking-[0.3em] px-4 py-3.5 border-2 border-indigo-500/30 rounded-xl bg-[#13172E] text-white placeholder:text-slate-600 focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 focus:outline-none font-extrabold  transition-all"
+            className="mx-auto h-12 w-56 rounded-xl bg-background text-center font-mono text-2xl font-semibold tracking-[0.3em]"
+            aria-invalid={Boolean(errors.otp)}
           />
+          {errors.otp && <p className="mt-2 text-xs text-red-600" role="alert">{errors.otp}</p>}
         </div>
 
-        <div className="text-xs text-slate-400 flex items-center justify-center gap-1.5 pt-1">
+        <div className="text-xs text-slate-600 flex items-center justify-center gap-1.5 pt-1">
           <Mail className="h-3.5 w-3.5 text-slate-500" />
           Didn't receive the email?{' '}
           {countdown > 0 ? (
-            <span className="text-indigo-400 font-semibold">Resend code in {countdown}s</span>
+            <span className="text-sky-700 font-semibold">Resend code in {countdown}s</span>
           ) : (
             <button
               type="button"
               onClick={handleResend}
               disabled={resending}
-              className="text-indigo-400 font-bold hover:text-indigo-300 flex items-center gap-1 transition-colors"
+              className="text-sky-700 font-bold hover:text-sky-700 flex items-center gap-1 transition-colors"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${resending ? 'animate-spin' : ''}`} />
+              {resending ? <Spinner className="h-3.5 w-3.5" label="Resending code" /> : <RefreshCw className="h-3.5 w-3.5" />}
               Resend Code Now
             </button>
           )}
@@ -117,20 +132,20 @@ export const Step2EmailOtp: React.FC<Props> = ({ formData, updateFormData, onSuc
         <button
           type="button"
           onClick={onBack}
-          className="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors"
+          className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           Back
         </button>
 
-        <button
+        <Button
           type="submit"
-          disabled={loading || otp.length !== 6}
-          className="border border-border/70 px-8 py-3.5 bg-primary text-white font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 group disabled:opacity-50"
+          disabled={loading}
+          className="border border-border/70 p-3.5 bg-primary text-primary-foreground font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 group disabled:opacity-50"
         >
           {loading ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Spinner className="h-4 w-4" label="Verifying email" />
               Verifying...
             </>
           ) : (
@@ -139,7 +154,7 @@ export const Step2EmailOtp: React.FC<Props> = ({ formData, updateFormData, onSuc
               <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </>
           )}
-        </button>
+        </Button>
       </div>
     </form>
   );

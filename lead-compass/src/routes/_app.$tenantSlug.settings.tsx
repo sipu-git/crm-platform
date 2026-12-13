@@ -1,4 +1,4 @@
-import { SettingsLayout } from "@/components/settings/layout/SettingsLayout";
+import { SettingsLayout } from "@/features/settings";
 
 export default function SettingsRoutePage() {
   return <SettingsLayout />;

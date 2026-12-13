@@ -37,6 +37,16 @@ export interface UpdateDealInput {
     expected_close_date?: string;
 }
 
+export interface CreateDealInput {
+    title: string;
+    amount: number;
+    contact_id: string;
+    stage_id: string;
+    owner_id: string;
+    expected_close_date: string;
+    lead_id?: string | null;
+}
+
 export interface MoveDealStageInput {
     stageId: string;
 }

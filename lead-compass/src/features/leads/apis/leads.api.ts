@@ -1,5 +1,5 @@
 import { api } from "@/api/client";
-import { Lead, UpdateLeadInput, LeadStatus, LeadListMeta, LeadListResponse } from "../types/lead.types";
+import { Lead, UpdateLeadInput, LeadStatus, LeadListMeta, LeadListResponse, CreateLeadInput } from "../types/lead.types";
 import type { PaginationParams } from "@/lib/pagination";
 
 const subUrl = "/module-leads/lead";
@@ -45,6 +45,11 @@ export const leadsApi = {
     getAll: async (filters?: Record<string, unknown> & Partial<PaginationParams>): Promise<LeadListResponse> => {
         const response = await api.get<unknown>(subUrl, { params: filters });
         return parseLeadListResponse(response.data);
+    },
+
+    create: async (data: CreateLeadInput): Promise<Lead> => {
+        const response = await api.post<{ data: Lead }>(subUrl, data);
+        return response.data.data;
     },
     
     getById: async (id: string): Promise<Lead> => {

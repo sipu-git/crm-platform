@@ -1,12 +1,6 @@
 import { memo } from "react";
 import { Lightbulb, Target } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from "@/components/ui/select";
 import { humanize } from "@/features/leads/components/status-meta";
 import { LEAD_SOURCES, Source } from "@/features/leads/types/lead.types";
 import InfoCard from "../InfoCard";

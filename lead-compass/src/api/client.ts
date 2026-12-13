@@ -56,11 +56,7 @@ api.interceptors.response.use(
     const status = error.response.status;
     const msg = error.response.data?.message || error.response.data?.error || error.message;
     const originalRequest = error.config as any;
-
-    //  FIX 1: make sure the real backend message is what everyone downstream sees
     error.message = msg;
-
-    // FIX 2: don't run token-refresh logic for endpoints that aren't authenticated yet
     const isAuthEndpoint = originalRequest.url?.includes("/module-auth/auth/refresh") ||
       originalRequest.url?.includes("/module-auth/auth/login") || originalRequest.url?.includes("/module-auth/auth/register");
 

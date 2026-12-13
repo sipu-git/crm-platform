@@ -1,7 +1,27 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { SignupFormData } from '../types/signup.types';
 
 const STORAGE_KEY = 'crm_signup_wizard_state';
+export const SIGNUP_STEP_PATHS = [
+  'account',
+  'email',
+  'company',
+  'goals',
+  'departments',
+  'team',
+  'review',
+  'create',
+] as const;
+
+function parseStepPath(segment?: string) {
+  const index = SIGNUP_STEP_PATHS.indexOf(segment as (typeof SIGNUP_STEP_PATHS)[number]);
+  return index === -1 ? null : index + 1;
+}
+
+function signupPath(step: number) {
+  return `/signup/${SIGNUP_STEP_PATHS[step - 1]}`;
+}
 
 const initialFormData: SignupFormData = {
   full_name: '',
@@ -29,12 +49,18 @@ const initialFormData: SignupFormData = {
 };
 
 export function useSignupWizard() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { step: stepSegment } = useParams<{ step?: string }>();
+  const requestedStep = parseStepPath(stepSegment);
+  const previousSegment = useRef(stepSegment);
   const [currentStep, setCurrentStep] = useState<number>(() => {
     try {
       const saved = sessionStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved);
-        return parsed.currentStep || 1;
+        const parsed = JSON.parse(saved) as { currentStep?: number };
+        const savedStep = Math.min(8, Math.max(1, Number(parsed.currentStep) || 1));
+        return requestedStep ? Math.min(requestedStep, savedStep) : savedStep;
       }
     } catch (e) {
       console.error('Failed to parse wizard step:', e);
@@ -68,6 +94,20 @@ export function useSignupWizard() {
     }
   }, [currentStep, formData]);
 
+  useEffect(() => {
+    const routeChanged = previousSegment.current !== stepSegment;
+    if (routeChanged) {
+      previousSegment.current = stepSegment;
+      if (requestedStep && requestedStep <= currentStep) {
+        setCurrentStep(requestedStep);
+        return;
+      }
+    }
+
+    const canonicalPath = signupPath(currentStep);
+    if (location.pathname !== canonicalPath) navigate(canonicalPath, { replace: true });
+  }, [currentStep, location.pathname, navigate, requestedStep, stepSegment]);
+
   const updateFormData = (patch: Partial<SignupFormData>) => {
     setFormData((prev) => {
       const updated = { ...prev, ...patch };
@@ -93,16 +133,21 @@ export function useSignupWizard() {
   };
 
   const nextStep = () => {
-    setCurrentStep((step) => Math.min(8, step + 1));
+    const next = Math.min(8, currentStep + 1);
+    setCurrentStep(next);
+    if (next !== currentStep) navigate(signupPath(next));
   };
 
   const prevStep = () => {
-    setCurrentStep((step) => Math.max(1, step - 1));
+    const previous = Math.max(1, currentStep - 1);
+    setCurrentStep(previous);
+    if (previous !== currentStep) navigate(signupPath(previous));
   };
 
   const goToStep = (step: number) => {
-    if (step >= 1 && step <= 8) {
+    if (step >= 1 && step <= currentStep) {
       setCurrentStep(step);
+      if (step !== currentStep) navigate(signupPath(step));
     }
   };
 
@@ -112,9 +157,6 @@ export function useSignupWizard() {
     } catch (e) {
       console.error('Failed to clear wizard state:', e);
     }
-    setFormData(initialFormData);
-    setCurrentStep(1);
-    setIsSlugManuallyEdited(false);
   };
 
   return {

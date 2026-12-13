@@ -173,7 +173,7 @@ export function AppRoutes() {
       <Routes>
         <Route path="/" element={<HomeRedirect />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupWizard />} />
+        <Route path="/signup/:step?" element={<SignupWizard />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsOfService />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -337,14 +337,14 @@ export function AppRoutes() {
               </ProtectedRoute>
             }
           />
-          <Route
+           <Route
             path="settings"
             element={
               <ProtectedRoute roles={["ADMIN", "SUPER_ADMIN"]}>
                 <SettingsPage />
               </ProtectedRoute>
             }
-          />
+          /> 
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

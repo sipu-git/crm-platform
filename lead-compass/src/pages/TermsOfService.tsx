@@ -1,8 +1,11 @@
-export default function TermsOfService() {
+interface TermsOfServiceContentProps {
+    showTitle?: boolean;
+}
+
+export function TermsOfServiceContent({ showTitle = true }: TermsOfServiceContentProps) {
     return (
-        <div className="min-h-screen bg-white px-6 py-12 text-gray-800">
-            <div className="mx-auto max-w-4xl">
-                <h1 className="mb-2 text-4xl font-bold">Terms of Service</h1>
+        <div className="space-y-6 text-foreground">
+                {showTitle && <h1 className="mb-2 text-3xl font-bold">Terms of Service</h1>}
 
                 <p className="mb-8 text-sm text-gray-500">
                     Last updated: September 22, 2026
@@ -106,7 +109,16 @@ export default function TermsOfService() {
                         </a>
                     </p>
                 </section>
-            </div>
         </div>
     )
+}
+
+export default function TermsOfService() {
+    return (
+        <main className="min-h-screen bg-background px-6 py-12">
+            <article className="mx-auto max-w-4xl">
+                <TermsOfServiceContent />
+            </article>
+        </main>
+    );
 }

@@ -1,9 +1,19 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { sendSignupOtpApi } from '@/features/auth/apis/signup.api';
 import type { SignupFormData } from '@/features/auth/types/signup.types';
-import { User, Mail, Lock, Loader2, Eye, EyeOff, ShieldCheck, Zap, Users, ChevronRight, AlertTriangle, ArrowRight } from 'lucide-react';
+import { Eye, EyeOff, Users, ChevronRight, AlertTriangle, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
+import { signupStep1Schema } from '@/features/auth/validations/signup/step1.validation';
+import { toSignupFieldErrors } from '@/features/auth/validations/signup/field-errors';
+import { Button } from '@/components/ui/button';
+import { Heading2 } from '@/components/Headings/Heading2';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
+import { Checkbox } from '@/components/ui/checkbox';
+import type { SignupPolicy } from '../PolicyDialog';
+
+const PolicyDialog = lazy(() => import('../PolicyDialog'));
 
 interface Props {
   formData: SignupFormData;
@@ -17,16 +27,13 @@ export const Step1Account: React.FC<Props> = ({ formData, updateFormData, onSucc
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [accountExistsError, setAccountExistsError] = useState<string | null>(null);
+  const [activePolicy, setActivePolicy] = useState<SignupPolicy | null>(null);
 
   const validate = () => {
-    const errs: Record<string, string> = {};
-    if (!formData.full_name.trim()) errs.full_name = 'Full name is required';
-    if (!formData.email.trim() || !/\S+@\S+\.\S+/.test(formData.email)) errs.email = 'Valid email is required';
-    if (!formData.password || formData.password.length < 8) errs.password = 'Password must be at least 8 characters';
-    if (formData.password !== formData.confirm_password) errs.confirm_password = 'Passwords do not match';
-    if (!formData.terms_accepted) errs.terms = 'You must accept the Terms and Conditions';
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
+    const result = signupStep1Schema.safeParse(formData);
+    const nextErrors = result.success ? {} : toSignupFieldErrors(result.error, { terms_accepted: 'terms' });
+    setErrors(nextErrors);
+    return result.success;
   };
 
   const handleNext = async (e: React.FormEvent) => {
@@ -56,27 +63,26 @@ export const Step1Account: React.FC<Props> = ({ formData, updateFormData, onSucc
     <form onSubmit={handleNext} className="space-y-6">
       {/* Step Header */}
       <div>
-        <div className="text-indigo-400 font-bold text-xs tracking-widest uppercase mb-1">
+        <div className="text-sky-700 font-bold text-xs tracking-widest uppercase mb-1">
           STEP 1 OF 8
         </div>
-        <h2 className="text-3xl font-semibold text-slate-400 tracking-tight">Create your admin account</h2>
-        <p className="text-sm text-slate-50 mt-1">Start your 14-day free trial. No credit card required.</p>
+        <Heading2 text='Create your admin account' />
       </div>
 
       {/* Already Have Account Wrapped Header Banner */}
-      <div className="bg-muted border border-indigo-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs ">
-        <div className="flex items-center gap-2.5 text-slate-300">
-          <div className="p-2 bg-indigo-500/20 rounded-xl text-indigo-400 flex-shrink-0">
+      <div className="bg-muted border border-sky-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs ">
+        <div className="flex items-center gap-2.5 text-slate-700">
+          <div className="p-2 bg-sky-100 rounded-xl text-sky-700 flex-shrink-0">
             <Users className="h-4 w-4" />
           </div>
           <div>
-            <span className="font-bold text-white block">Already registered your workspace?</span>
-            <span className="text-slate-400 text-[11px]">Sign in directly to access your tenant dashboard.</span>
+            <span className="font-bold text-slate-900 block">Already registered your workspace?</span>
+            <span className="text-slate-600 text-[11px]">Sign in directly to access your tenant dashboard.</span>
           </div>
         </div>
         <Link
           to="/login"
-          className="px-4 py-2 bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/40 text-indigo-300 hover:text-white font-bold rounded-xl text-xs transition-all flex items-center gap-1.5 flex-shrink-0"
+          className="px-4 py-2 bg-sky-100 hover:bg-sky-200 border border-sky-300 text-sky-700 hover:text-slate-900 font-bold rounded-xl text-xs transition-all flex items-center gap-1.5 flex-shrink-0"
         >
           Sign In Here <ArrowRight className="h-3.5 w-3.5" />
         </Link>
@@ -89,34 +95,32 @@ export const Step1Account: React.FC<Props> = ({ formData, updateFormData, onSucc
             <AlertTriangle className="h-5 w-5 text-amber-400 flex-shrink-0" />
             Account Already Exists
           </div>
-          <p className="text-slate-300 leading-relaxed">
-            An account with the email <strong className="text-white font-mono">{formData.email}</strong> is already registered. If this is your account, please sign in.
+          <p className="text-slate-700 leading-relaxed">
+            An account with the email <strong className="text-slate-900 font-mono">{formData.email}</strong> is already registered. If this is your account, please sign in.
           </p>
           <div className="pt-1">
             <Link
               to="/login"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white font-bold rounded-xl text-xs  transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground font-bold rounded-xl text-xs  transition-all"
             >
               Sign In to Your Workspace →
             </Link>
           </div>
         </div>
       )}
-    
+
       <div className="space-y-4">
         {/* Full Name */}
         <div>
-          <label className="block text-sm font-medium text-slate-300 mb-1.5">Full Name</label>
-          <div className="relative">
-            <User className="absolute left-3.5 top-3.5 h-5 w-5 text-slate-400" />
-            <input
+          <label className="block text-sm font-medium text-slate-700 mb-1.5">Full Name</label>
+          <div>
+            <Input
               type="text"
               value={formData.full_name}
               onChange={(e) => updateFormData({ full_name: e.target.value })}
               placeholder="Enter your full name (e.g. John Doe)"
-              className={`pl-11 w-full rounded-xl bg-[#13172E]/80 border ${
-                errors.full_name ? 'border-red-500/80 ring-1 ring-red-500/30' : 'border-slate-700/80'
-              } px-4 py-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 transition-all`}
+              className="h-12 rounded-xl bg-background"
+              aria-invalid={Boolean(errors.full_name)}
             />
           </div>
           {errors.full_name && <p className="text-xs text-red-400 mt-1">{errors.full_name}</p>}
@@ -124,17 +128,15 @@ export const Step1Account: React.FC<Props> = ({ formData, updateFormData, onSucc
 
         {/* Work Email */}
         <div>
-          <label className="block text-sm font-medium text-slate-300 mb-1.5">Work Email</label>
-          <div className="relative">
-            <Mail className="absolute left-3.5 top-3.5 h-5 w-5 text-slate-400" />
-            <input
+          <label className="block text-sm font-medium text-slate-700 mb-1.5">Work Email</label>
+          <div>
+            <Input
               type="email"
               value={formData.email}
               onChange={(e) => updateFormData({ email: e.target.value })}
               placeholder="Enter your work email (e.g. john@company.com)"
-              className={`pl-11 w-full rounded-xl bg-[#13172E]/80 border ${
-                errors.email ? 'border-red-500/80 ring-1 ring-red-500/30' : 'border-slate-700/80'
-              } px-4 py-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 transition-all`}
+              className="h-12 rounded-xl bg-background"
+              aria-invalid={Boolean(errors.email)}
             />
           </div>
           {errors.email && <p className="text-xs text-red-400 mt-1">{errors.email}</p>}
@@ -143,22 +145,20 @@ export const Step1Account: React.FC<Props> = ({ formData, updateFormData, onSucc
         {/* Password & Confirm Password */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
             <div className="relative">
-              <Lock className="absolute left-3.5 top-3.5 h-5 w-5 text-slate-400" />
-              <input
+              <Input
                 type={showPassword ? 'text' : 'password'}
                 value={formData.password}
                 onChange={(e) => updateFormData({ password: e.target.value })}
                 placeholder="Create a strong password"
-                className={`pl-11 pr-11 w-full rounded-xl bg-[#13172E]/80 border ${
-                  errors.password ? 'border-red-500/80 ring-1 ring-red-500/30' : 'border-slate-700/80'
-                } px-4 py-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 transition-all`}
+                className="h-12 rounded-xl bg-background pr-11"
+                aria-invalid={Boolean(errors.password)}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-200 focus:outline-none"
+                className="absolute right-3.5 top-3.5 text-slate-600 hover:text-slate-700 focus:outline-none"
               >
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
@@ -167,22 +167,20 @@ export const Step1Account: React.FC<Props> = ({ formData, updateFormData, onSucc
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Confirm Password</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Confirm Password</label>
             <div className="relative">
-              <Lock className="absolute left-3.5 top-3.5 h-5 w-5 text-slate-400" />
-              <input
+              <Input
                 type={showConfirmPassword ? 'text' : 'password'}
                 value={formData.confirm_password}
                 onChange={(e) => updateFormData({ confirm_password: e.target.value })}
                 placeholder="Confirm your password"
-                className={`pl-11 pr-11 w-full rounded-xl bg-[#13172E]/80 border ${
-                  errors.confirm_password ? 'border-red-500/80 ring-1 ring-red-500/30' : 'border-slate-700/80'
-                } px-4 py-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 transition-all`}
+                className="h-12 rounded-xl bg-background pr-11"
+                aria-invalid={Boolean(errors.confirm_password)}
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-200 focus:outline-none"
+                className="absolute right-3.5 top-3.5 text-slate-600 hover:text-slate-700 focus:outline-none"
               >
                 {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
@@ -197,17 +195,21 @@ export const Step1Account: React.FC<Props> = ({ formData, updateFormData, onSucc
 
         {/* Checkbox Terms */}
         <div className="flex items-start gap-3 pt-2">
-          <input
-            type="checkbox"
+          <Checkbox
             id="terms"
             checked={formData.terms_accepted}
-            onChange={(e) => updateFormData({ terms_accepted: e.target.checked })}
-            className="mt-0.5 h-5 w-5 rounded border-slate-700 bg-[#13172E] text-indigo-600 focus:ring-indigo-500/30 cursor-pointer"
+            onCheckedChange={(checked) => updateFormData({ terms_accepted: checked === true })}
+            className="mt-0.5 h-5 w-5"
           />
-          <label htmlFor="terms" className="text-xs text-slate-300 leading-relaxed cursor-pointer select-none">
-            I agree to the <span className="text-indigo-400 hover:text-indigo-300 font-semibold underline">Terms of Service</span> and{' '}
-            <span className="text-indigo-400 hover:text-indigo-300 font-semibold underline">Privacy Policy</span>. Setting up workspace administrator privileges.
-          </label>
+          <p className="text-xs text-slate-700 leading-relaxed">
+            <label htmlFor="terms" className="cursor-pointer select-none">I agree to the </label>
+            <button type="button" onClick={() => setActivePolicy('terms')} className="font-semibold text-sky-700 underline underline-offset-2">
+              Terms of Service
+            </button>{' '}and{' '}
+            <button type="button" onClick={() => setActivePolicy('privacy')} className="font-semibold text-sky-700 underline underline-offset-2">
+              Privacy Policy
+            </button>. Setting up workspace administrator privileges.
+          </p>
         </div>
         {errors.terms && <p className="text-xs text-red-400">{errors.terms}</p>}
       </div>
@@ -216,19 +218,19 @@ export const Step1Account: React.FC<Props> = ({ formData, updateFormData, onSucc
       <div className="pt-4 flex items-center justify-between">
         <Link
           to="/login"
-          className="text-xs font-semibold text-slate-400 hover:text-white flex items-center gap-1 transition-colors"
+          className="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1 transition-colors"
         >
-          Already have an account? <span className="text-indigo-400 hover:underline">Sign In</span>
+          Already have an account? <span className="text-sky-700 hover:underline">Sign In</span>
         </Link>
 
-        <button
+        <Button
           type="submit"
           disabled={loading}
-          className="border border-border/70 px-8 py-3.5 bg-primary text-white font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 group disabled:opacity-50"
+          className="border border-border/70 p-3.5 bg-primary text-primary-foreground font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 group disabled:opacity-50"
         >
           {loading ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Spinner className="h-4 w-4" label="Sending verification code" />
               Sending Code...
             </>
           ) : (
@@ -237,8 +239,25 @@ export const Step1Account: React.FC<Props> = ({ formData, updateFormData, onSucc
               <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </>
           )}
-        </button>
+        </Button>
       </div>
+
+      {activePolicy && (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-[120] grid place-items-center bg-black/50" role="status">
+              <Spinner className="h-6 w-6 text-white" label="Loading policy" />
+            </div>
+          }
+        >
+          <PolicyDialog
+            policy={activePolicy}
+            open
+            onOpenChange={(open) => { if (!open) setActivePolicy(null); }}
+            onAcknowledge={() => setActivePolicy(null)}
+          />
+        </Suspense>
+      )}
     </form>
   );
 };
