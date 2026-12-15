@@ -60,6 +60,7 @@
     "embla-carousel-react": "^8.6.0",
     "firebase": "^12.17.1",
     "input-otp": "^1.4.2",
+    "lenis": "^1.3.30",
     "lightweight-charts": "^5.2.1",
     "lucide-react": "^0.575.0",
     "react": "^19.2.0",

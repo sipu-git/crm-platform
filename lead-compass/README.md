@@ -2,6 +2,26 @@
 
 A production-quality, multi-tenant CRM SPA. Built as a real, runnable app — not a design document.
 
+## Product structure
+
+```text
+src/
+  App.tsx                 # Public entry and top-level route switch
+  main.tsx                # React, router, query, and app providers
+landing-site/
+  LandingPage.tsx          # Landing page composition and scroll behavior
+  components/              # Standalone page sections
+  data/product.ts          # Landing copy and illustrative mock data
+  landing.css              # Landing visual system and responsive styles
+admin-portal/
+  app/                     # CRM route table
+  features/                # CRM modules and their UI/data layers
+  components/              # Shared portal shell and UI components
+  styles.css               # CRM design tokens and global styles
+```
+
+The `/` route always opens the landing site. Existing CRM pages remain grouped under `admin-portal/` and use their original tenant-scoped routes.
+
 ## Stack
 
 - **React 19 + TypeScript** on **Vite** with React Router
@@ -83,7 +103,7 @@ src/
     _app.$tenantSlug.invoices.$invoiceId.tsx
     _app.$tenantSlug.notifications.tsx
     _app.$tenantSlug.settings.tsx
-  styles.css                # design tokens (indigo / slate, light + dark) + Tailwind v4
+  styles.css                # design tokens (emerald / slate, light + dark) + Tailwind v4
 ```
 
 ## Architecture notes

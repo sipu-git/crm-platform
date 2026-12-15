@@ -1,0 +1,119 @@
+.landing-shell {
+  --purple: #247b58;
+  --purple-deep: #176c4c;
+  --lav: #eaf7ef;
+  --blue: #eaf7ef;
+}
+.landing-shell .brand-mark {
+  background: linear-gradient(140deg, #2b9b69, #176c4c);
+  box-shadow: 0 5px 13px #21875f30;
+}
+.landing-shell .brand-accent,
+.landing-shell .site-nav > a:hover,
+.landing-shell .site-footer a:hover {
+  color: #21875f;
+}
+.landing-shell .button-primary {
+  background: linear-gradient(115deg, #24875d, #116c49);
+  box-shadow: 0 7px 17px #278b5b30;
+}
+.landing-shell .button-primary:hover {
+  background: linear-gradient(115deg, #2c9668, #0d6241);
+  box-shadow: 0 10px 22px #21875f45;
+}
+.landing-shell .gradient-text {
+  background: linear-gradient(105deg, #177b54 0%, #37a978 53%, #83cda3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.landing-shell .hero-section {
+  background:
+    radial-gradient(ellipse 46% 50% at 81% 39%, #e9f8ef 0%, #f4fbf6a8 47%, transparent 75%),
+    linear-gradient(120deg, #fff 24%, #fdfffd 70%, #f5fcf7);
+}
+.landing-shell .hero-glow-one {
+  background: #e2f5e8a6;
+}
+.landing-shell .hero-glow-two {
+  background: #d9f2e267;
+}
+.landing-shell .eyebrow {
+  color: #50816a;
+}
+.landing-shell .eyebrow-spark,
+.landing-shell .foot-spark {
+  background: #e6f5eb;
+  color: #24805a;
+}
+.landing-shell .mock-welcome h3 span,
+.landing-shell .mock-nav.active,
+.landing-shell .mock-nav.active > span {
+  color: #21875f;
+}
+.landing-shell .mock-nav.active {
+  background: #eaf7ef;
+}
+.landing-shell .mock-welcome button {
+  background: #25875d;
+}
+.landing-shell .orbit-one,
+.landing-shell .orbit-two {
+  border-color: #b5ddc383;
+}
+.landing-shell .note-purple {
+  background: #e8f6ed;
+  color: #24805a;
+}
+.landing-shell .av-mint {
+  background: #e4f4e9;
+  color: #428264;
+}
+.landing-shell .workflow-section {
+  background: linear-gradient(130deg, #f3faf5 0%, #f8fcf8 50%, #fffaf5 100%);
+}
+.landing-shell .workflow-copy li > span {
+  color: #27845d;
+  background: #e8f6ed;
+}
+.landing-shell .text-link,
+.landing-shell .lifecycle-foot > a {
+  color: #21875f !important;
+}
+.landing-shell .lifecycle-foot {
+  background: linear-gradient(90deg, #f5fbf6, #fff);
+}
+.landing-shell .module-note {
+  border-color: #e6f1e8;
+  background: linear-gradient(90deg, #f5fbf6, #fff);
+}
+.landing-shell .note-spark {
+  background: #e8f6ed;
+  color: #23805a;
+}
+.landing-shell .module-note-tag {
+  background: #e8f6ed;
+  color: #23805a;
+}
+.landing-shell .security-card {
+  background: linear-gradient(105deg, #f3faf5, #fff 68%);
+}
+.landing-shell .security-icon {
+  background: #e8f6ed;
+  color: #21875f;
+}
+.landing-shell .closing-card {
+  background: linear-gradient(112deg, #176e4c 0%, #21865c 43%, #38a875 76%, #76be91 100%);
+  box-shadow: 0 24px 65px #25875f30;
+}
+.landing-shell .closing-content h2 span {
+  color: #d7f5df;
+}
+.landing-shell .closing-orb {
+  background: #bfeacc2a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-shell .button-primary:after {
+    animation: none;
+  }
+}
