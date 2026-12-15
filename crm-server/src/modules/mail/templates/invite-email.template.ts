@@ -44,12 +44,6 @@ export function inviteEmailTemplate({
           <td style="padding: 6px 0; color: #64748b;">Login Email:</td>
           <td style="padding: 6px 0; color: #0f172a; font-weight: 600;">${email}</td>
         </tr>
-        ${tempPassword ? `
-        <tr>
-          <td style="padding: 6px 0; color: #64748b;">Temporary Password:</td>
-          <td style="padding: 6px 0; color: #4338ca; font-weight: 700; font-family: monospace;">${tempPassword}</td>
-        </tr>
-        ` : ''}
       </table>
     </div>
 

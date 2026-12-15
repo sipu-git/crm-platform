@@ -22,7 +22,10 @@ export const enquiryController = {
   },
 
   async summary(req: Request, res: Response) {
-    const summary = await enquiryService.getEnquirySummary(req.auth!.tenantId);
+    const { month } = z.object({
+      month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
+    }).parse(req.query);
+    const summary = await enquiryService.getEnquirySummary(req.auth!.tenantId, month);
     return res.status(200).json(successResponse('Enquiry summary found', summary));
   },
   async getById(req: Request, res: Response) {

@@ -17,13 +17,13 @@ export const userService = {
         const where = { tenantId };
         const skip = pagination ? (pagination.page - 1) * pagination.limit : undefined;
         const [users, total] = await Promise.all([
-        prisma.user.findMany({
-            where,
-            ...(pagination ? { skip, take: pagination.limit } : {}),
-            select: USER_LIST_SELECT,
-            orderBy: { createdAt: 'asc' },
-        }),
-        pagination ? prisma.user.count({ where }) : Promise.resolve(0),
+            prisma.user.findMany({
+                where,
+                ...(pagination ? { skip, take: pagination.limit } : {}),
+                select: USER_LIST_SELECT,
+                orderBy: { createdAt: 'asc' },
+            }),
+            pagination ? prisma.user.count({ where }) : Promise.resolve(0),
         ]);
 
         const data = await Promise.all(
@@ -44,20 +44,20 @@ export const userService = {
         const where = { tenant_id: tenantId, status: 'PENDING' as const };
         const skip = pagination ? (pagination.page - 1) * pagination.limit : undefined;
         const [invites, total] = await Promise.all([
-        prisma.invite.findMany({
-            where,
-            ...(pagination ? { skip, take: pagination.limit } : {}),
-            select: {
-                id: true,
-                email: true,
-                mobile: true,
-                role: true,
-                status: true,
-                created_at: true,
-            },
-            orderBy: { created_at: 'asc' },
-        }),
-        pagination ? prisma.invite.count({ where }) : Promise.resolve(0),
+            prisma.invite.findMany({
+                where,
+                ...(pagination ? { skip, take: pagination.limit } : {}),
+                select: {
+                    id: true,
+                    email: true,
+                    mobile: true,
+                    role: true,
+                    status: true,
+                    created_at: true,
+                },
+                orderBy: { created_at: 'asc' },
+            }),
+            pagination ? prisma.invite.count({ where }) : Promise.resolve(0),
         ]);
         if (!pagination) return invites;
         return { data: invites, meta: { total, page: pagination.page, limit: pagination.limit, totalPages: Math.ceil(total / pagination.limit), hasNextPage: skip! + invites.length < total, hasPrevPage: pagination.page > 1 } };
@@ -280,13 +280,6 @@ export const userService = {
         }
 
         return prisma.$transaction(async (tx) => {
-            // Reassign any projects created by this user to the caller
-            await tx.project.updateMany({
-                where: { tenant_id: tenantId, created_by: targetUserId },
-                data: { created_by: callerUserId },
-            });
-
-            // Unlink assignee user reference
             await tx.assignee.updateMany({
                 where: { tenant_id: tenantId, userId: targetUserId },
                 data: { userId: null },

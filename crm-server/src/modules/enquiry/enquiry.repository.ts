@@ -1,5 +1,6 @@
 import { ProjectEnquiryStatus } from "../../../generated/prisma/enums";
 import { PrismaClientTx } from "../../shared/utils/prisma.types";
+import { getMonthRange } from "./utils/month.util";
 import { EnquiryInput } from "./enquiry.schema";
 
 export const enquiryRepository = {
@@ -47,15 +48,37 @@ export const enquiryRepository = {
         return { data, meta: { total, page, limit, totalPages: Math.ceil(total / limit), hasNextPage: skip + data.length < total, hasPrevPage: page > 1 } };
     },
 
-    async viewEnquirySummary(tx: PrismaClientTx, tenantId: string) {
-        const [total, approved, rejected, pending, inReview] = await Promise.all([
-            tx.enquiry.count({ where: { tenant_id: tenantId } }),
-            tx.enquiry.count({ where: { tenant_id: tenantId, enquiryStatus: ProjectEnquiryStatus.APPROVED } }),
-            tx.enquiry.count({ where: { tenant_id: tenantId, enquiryStatus: ProjectEnquiryStatus.REJECTED } }),
-            tx.enquiry.count({ where: { tenant_id: tenantId, enquiryStatus: ProjectEnquiryStatus.PENDING } }),
-            tx.enquiry.count({ where: { tenant_id: tenantId, enquiryStatus: ProjectEnquiryStatus.IN_REVIEW } }),
+    async viewEnquirySummary(tx: PrismaClientTx, tenantId: string, month?: string) {
+        const tenantWhere = { tenant_id: tenantId };
+        const { start, end } = getMonthRange(month);
+        const monthWhere = { ...tenantWhere, created_at: { gte: start, lt: end } };
+        const [total, approved, rejected, pending,
+             inReview, monthTotal, monthApproved, monthInReview, sourceCounts] = await Promise.all([
+            tx.enquiry.count({ where: tenantWhere }),
+            tx.enquiry.count({ where: { ...tenantWhere, enquiryStatus: ProjectEnquiryStatus.APPROVED } }),
+            tx.enquiry.count({ where: { ...tenantWhere, enquiryStatus: ProjectEnquiryStatus.REJECTED } }),
+            tx.enquiry.count({ where: { ...tenantWhere, enquiryStatus: ProjectEnquiryStatus.PENDING } }),
+            tx.enquiry.count({ where: { ...tenantWhere, enquiryStatus: ProjectEnquiryStatus.IN_REVIEW } }),
+            tx.enquiry.count({ where: monthWhere }),
+            tx.enquiry.count({ where: { ...monthWhere, enquiryStatus: ProjectEnquiryStatus.APPROVED } }),
+            tx.enquiry.count({ where: { ...monthWhere, enquiryStatus: ProjectEnquiryStatus.IN_REVIEW } }),
+            tx.enquiry.groupBy({
+                by: ["source"],
+                where: tenantWhere,
+                _count: { _all: true },
+            }),
         ]);
-        return { total, approved, rejected, pending, inReview };
+
+        const bySource = Object.fromEntries(sourceCounts.map(({ source, _count }) => [source, _count._all]));
+        return {
+            total,
+            approved,
+            rejected,
+            pending,
+            inReview,
+            thisMonth: { total: monthTotal, approved: monthApproved, inReview: monthInReview },
+            bySource,
+        };
     },
 
     findById(tx: PrismaClientTx, tenantId: string, enquiryId: string) {
