@@ -1,7 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { useSignupWizard } from '../hooks/useSignupWizard';
 import { Check, Clock, ShieldCheck } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import {
   Stepper,
   StepperContent,

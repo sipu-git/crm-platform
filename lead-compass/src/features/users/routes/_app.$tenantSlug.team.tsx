@@ -6,17 +6,20 @@ import { PageHeader, ListPagination } from "@/components/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Users as UsersIcon, Mail } from "lucide-react";
-import { FormAlert, useFormAlert } from "@/components/ui/form-alert";
 import { Role, ROLE_OPTIONS } from "@/features/users/types";
-import { TeamInviteMemberDialog } from "@/features/users/components/TeamInviteMemberDialog";
-import { TeamChangeRoleDialog } from "@/features/users/components/TeamChangeRoleDialog";
-import { TeamRemoveMemberDialog } from "@/features/users/components/TeamRemoveMemberDialog";
 import { ROLE_DOT, DEFAULT_ROLE_DOT } from "@/features/users/components/TeamStyles";
-import React from "react";
-import { TeamMembersTable } from "@/features/users/components/TeamMembersTable";
-import { TeamInvitationsDrawer } from "../components/TeamInvitationsList";
+import React, { Suspense } from "react";
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getClientPage, PAGE_SIZE } from "@/lib/pagination";
+import { handleApiError } from "@/lib/apiError";
+import { toast } from "sonner";
+
+const TeamMembersTable = React.lazy(() => import("@/features/users/components/TeamMembersTable"));
+const TeamInviteMemberDialog = React.lazy(() => import("@/features/users/components/TeamInviteMemberDialog"));
+const TeamChangeRoleDialog = React.lazy(() => import("@/features/users/components/TeamChangeRoleDialog"));
+const TeamInvitationsDrawer = React.lazy(() => import("@/features/users/components/TeamInvitationsList"));
+const TeamRemoveMemberDialog = React.lazy(() => import("@/features/users/components/TeamRemoveMemberDialog"));
 
 export default function TeamPage() {
   const { can } = usePermission();
@@ -44,30 +47,25 @@ export default function TeamPage() {
   const [isInvitationsOpen, setIsInvitationsOpen] = React.useState(false);
 
   const canManage = can("users:manage");
-  const { alert, showSuccess, showError, dismiss } = useFormAlert();
-
-  // Show FormAlert on mutation results instead of toast
-  React.useEffect(() => {
-    if (updateRole.isSuccess) showSuccess("Role updated successfully");
-    if (updateRole.isError) showError(updateRole.error?.message ?? "Failed to update role");
-  }, [updateRole.isSuccess, updateRole.isError, updateRole.error]);
-
-  React.useEffect(() => {
-    if (remove.isSuccess) showSuccess("Member removed from workspace");
-    if (remove.isError) showError(remove.error?.message ?? "Failed to remove user");
-  }, [remove.isSuccess, remove.isError, remove.error]);
 
   const confirmRoleChange = () => {
     if (!pendingChange) return;
-    dismiss();
-    updateRole.mutate({ userId: pendingChange.user.id, role: pendingChange.newRole });
+    updateRole.mutate(
+      { userId: pendingChange.user.id, role: pendingChange.newRole },
+      {
+        onSuccess: () => toast.success("Role updated successfully"),
+        onError: error => toast.error(handleApiError(error)),
+      }
+    );
     setPendingChange(null);
   };
 
   const confirmRemoveUser = () => {
     if (!pendingRemove) return;
-    dismiss();
-    remove.mutate(pendingRemove.id);
+    remove.mutate(pendingRemove.id, {
+      onSuccess: () => toast.success("Member removed from workspace"),
+      onError: error => toast.error(handleApiError(error)),
+    });
     setPendingRemove(null);
   };
 
@@ -134,11 +132,8 @@ export default function TeamPage() {
         />
 
         <div className="px-6 pb-6 space-y-4">
-          {/* Inline alert for mutation feedback */}
-          <FormAlert alert={alert} onDismiss={dismiss} />
-
           {/* Single card holding every feature of the page */}
-          <Card className="overflow-hidden ">
+          <Card className="overflow-hidden">
             <CardHeader className="flex flex-col gap-3 border-b sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
                 <CardTitle className="text-base">
@@ -200,27 +195,27 @@ export default function TeamPage() {
                   </div>
                 </div>
               )}
-
-              {/* Table */}
-              <TeamMembersTable
-                items={items}
-                filteredItems={filteredItems}
-                isInitialLoad={isInitialLoad}
-                currentUserId={currentUserId}
-                canManage={canManage}
-                query={query}
-                roleFilter={roleFilter}
-                sortField={sortField}
-                sortDir={sortDir}
-                onInvite={() => setInviteOpen(true)}
-                onSort={handleSort}
-                onChangeRole={(user, newRole) => setPendingChange({ user, newRole })}
-                onRemove={user => setPendingRemove(user)}
-                onClearFilters={() => {
-                  setQuery("");
-                  setRoleFilter("ALL");
-                }}
-              />
+              <Suspense fallback={<div className="p-6">Loading team members...</div>}>
+                <TeamMembersTable
+                  items={items}
+                  filteredItems={filteredItems}
+                  isInitialLoad={isInitialLoad}
+                  currentUserId={currentUserId}
+                  canManage={canManage}
+                  query={query}
+                  roleFilter={roleFilter}
+                  sortField={sortField}
+                  sortDir={sortDir}
+                  onInvite={() => setInviteOpen(true)}
+                  onSort={handleSort}
+                  onChangeRole={(user, newRole) => setPendingChange({ user, newRole })}
+                  onRemove={user => setPendingRemove(user)}
+                  onClearFilters={() => {
+                    setQuery("");
+                    setRoleFilter("ALL");
+                  }}
+                />
+              </Suspense>
               {!isInitialLoad && pageResult.items.length > 0 && (
                 <ListPagination meta={pageResult.meta} onPageChange={setPage} />
               )}
@@ -228,24 +223,32 @@ export default function TeamPage() {
           </Card>
 
           {/* Dialogs / drawer stay outside the card (they render in portals) */}
-          <TeamInviteMemberDialog open={inviteOpen} onOpenChange={setInviteOpen} />
-          <TeamChangeRoleDialog
-            open={!!pendingChange}
-            pendingChange={pendingChange}
-            onOpenChange={isOpen => {
-              if (!isOpen) setPendingChange(null);
-            }}
-            onConfirm={confirmRoleChange}
-          />
-          <TeamRemoveMemberDialog
-            open={!!pendingRemove}
-            pendingRemove={pendingRemove}
-            onOpenChange={isOpen => {
-              if (!isOpen) setPendingRemove(null);
-            }}
-            onConfirm={confirmRemoveUser}
-          />
-          <TeamInvitationsDrawer open={isInvitationsOpen} onOpenChange={setIsInvitationsOpen} />
+          <Suspense fallback={null}>
+            {inviteOpen && <TeamInviteMemberDialog open onOpenChange={setInviteOpen} />}
+            {pendingChange && (
+              <TeamChangeRoleDialog
+                open
+                pendingChange={pendingChange}
+                onOpenChange={isOpen => {
+                  if (!isOpen) setPendingChange(null);
+                }}
+                onConfirm={confirmRoleChange}
+              />
+            )}
+            {pendingRemove && (
+              <TeamRemoveMemberDialog
+                open
+                pendingRemove={pendingRemove}
+                onOpenChange={isOpen => {
+                  if (!isOpen) setPendingRemove(null);
+                }}
+                onConfirm={confirmRemoveUser}
+              />
+            )}
+            {isInvitationsOpen && (
+              <TeamInvitationsDrawer open onOpenChange={setIsInvitationsOpen} />
+            )}
+          </Suspense>
         </div>
       </section>
     </ProtectedRoute>

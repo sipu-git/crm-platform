@@ -1,21 +1,6 @@
 import {
-  BarChart3,
-  Bell,
-  Building,
-  Building2,
-  Calendar,
-  ContactRound,
-  FileText,
-  House,
-  Kanban,
-  ListTodo,
-  ReceiptText,
-  Settings,
-  ShieldCheck,
-  Users,
-  Users2,
-  UserRound,
-  type LucideIcon,
+  BarChart3, Bell, Building, Building2, Calendar, ContactRound, FileText, House, Kanban, ListTodo, ReceiptText,
+  Settings, ShieldCheck, Users, Users2, UserRound, type LucideIcon
 } from "lucide-react";
 import type { AppRole } from "@/lib/permissionContract";
 

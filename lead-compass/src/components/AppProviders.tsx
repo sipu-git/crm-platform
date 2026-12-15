@@ -75,7 +75,8 @@ function ApiConfigurator() {
 }
 
 function PushNotifications() {
-  return <PushNotificationManager authenticated={Boolean(getCurrentToken())} />;
+  const { data: auth } = useAuth();
+  return <PushNotificationManager authenticated={Boolean(auth?.accessToken ?? getCurrentToken())} />;
 }
 
 export function TenantSwitchHelper({

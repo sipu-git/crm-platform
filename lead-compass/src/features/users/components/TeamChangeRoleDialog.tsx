@@ -11,7 +11,7 @@ type Props = {
     onConfirm: () => void;
 };
 
-export function TeamChangeRoleDialog({ open, pendingChange, onOpenChange, onConfirm }: Props) {
+export default function TeamChangeRoleDialog({ open, pendingChange, onOpenChange, onConfirm }: Props) {
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
             <AlertDialogContent>

@@ -24,7 +24,7 @@ export default function NotificationsPanel() {
           toast.error("Push notifications are unavailable or permission was denied.");
           return;
         }
-        await api.post("/notifications/device-tokens", { token });
+        await api.post("/notifications/device-tokens", { token, platform: "web" });
         localStorage.setItem(PUSH_TOKEN_KEY, token);
         localStorage.setItem(PUSH_ENABLED_KEY, "1");
         setEnabled(true);
@@ -39,8 +39,9 @@ export default function NotificationsPanel() {
         window.dispatchEvent(new Event(PUSH_CHANGE_EVENT));
         toast.success("Browser push notifications disabled");
       }
-    } catch {
-      toast.error(`Could not ${nextEnabled ? "enable" : "disable"} push notifications. Please try again.`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : `Could not ${nextEnabled ? "enable" : "disable"} push notifications. Please try again.`;
+      toast.error(message);
     } finally {
       setSaving(false);
     }

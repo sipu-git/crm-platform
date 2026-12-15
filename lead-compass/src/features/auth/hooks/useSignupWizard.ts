@@ -4,14 +4,14 @@ import type { SignupFormData } from '../types/signup.types';
 
 const STORAGE_KEY = 'crm_signup_wizard_state';
 export const SIGNUP_STEP_PATHS = [
-  'account',
-  'email',
-  'company',
+  'basic-info',
+  'email-verify',
+  'company-details',
   'goals',
   'departments',
   'team',
   'review',
-  'create',
+  'create-workspace',
 ] as const;
 
 function parseStepPath(segment?: string) {
@@ -20,7 +20,7 @@ function parseStepPath(segment?: string) {
 }
 
 function signupPath(step: number) {
-  return `/signup/${SIGNUP_STEP_PATHS[step - 1]}`;
+  return `/create-account/${SIGNUP_STEP_PATHS[step - 1]}`;
 }
 
 const initialFormData: SignupFormData = {

@@ -173,7 +173,7 @@ export function AppRoutes() {
       <Routes>
         <Route path="/" element={<HomeRedirect />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup/:step?" element={<SignupWizard />} />
+        <Route path="/create-account/:step?" element={<SignupWizard />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsOfService />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />

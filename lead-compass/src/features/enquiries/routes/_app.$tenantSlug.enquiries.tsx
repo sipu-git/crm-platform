@@ -30,6 +30,8 @@ export default function EnquiriesRoutePage() {
     inReview: enquiries.filter((enquiry) => enquiry.enquiryStatus === "IN_REVIEW").length,
     approved: enquiries.filter((enquiry) => enquiry.enquiryStatus === "APPROVED").length,
     rejected: enquiries.filter((enquiry) => enquiry.enquiryStatus === "REJECTED").length,
+    thisMonth: { total: 0, approved: 0, inReview: 0 },
+    bySource: {},
   };
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 

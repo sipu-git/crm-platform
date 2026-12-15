@@ -486,7 +486,7 @@ type DrawerProps = {
 };
 
 /** Responsive drawer: right side on desktop, bottom sheet on mobile. The panel unmounts on close, so scroll/pagination state resets. */
-export function TeamInvitationsDrawer({ open, onOpenChange }: DrawerProps) {
+export default function TeamInvitationsDrawer({ open, onOpenChange }: DrawerProps) {
   const isMobile = useIsMobile();
   const [modalOpen, setModalOpen] = useState(false);
 

@@ -187,77 +187,81 @@ export default function ProfilePage() {
 
     return (
         <>
-            <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-                <div className="space-y-6">
-                    <section className="overflow-hidden rounded-2xl border border-border bg-card ">
+            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
+                <div className="grid items-start gap-6 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(0,2fr)]">
+                    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm lg:sticky lg:top-6">
                         <div className="h-2 bg-[image:var(--gradient-amber)]" />
 
-                        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-                            <div className="flex min-w-0 items-center gap-4">
-                                <div className="relative group shrink-0">
-                                    <div className="grid h-16 w-16 place-items-center overflow-hidden rounded-2xl bg-[image:var(--gradient-amber)] text-lg font-bold text-amber-foreground ">
-                                        {profile.user.profilePicUrl ? (
-                                            <img
-                                                src={profile.user.profilePicUrl}
-                                                alt={profile.user.full_name}
-                                                className="h-full w-full object-cover"
-                                            />
-                                        ) : (
-                                            initials
-                                        )}
-                                    </div>
-                                    <label className="absolute -bottom-1 -right-1 grid h-7 w-7 cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground  transition-transform hover:scale-110">
-                                        {uploadPicture.isPending ? (
-                                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                        ) : (
-                                            <Camera className="h-3.5 w-3.5" />
-                                        )}
-                                        <input
-                                            type="file"
-                                            accept="image/png,image/jpeg,image/jpg,image/webp"
-                                            className="hidden"
-                                            onChange={async (e) => {
-                                                const file = e.target.files?.[0];
-                                                if (!file) return;
-                                                try {
-                                                    await uploadPicture.mutateAsync(file);
-                                                    toast.success("Profile picture updated");
-                                                } catch {
-                                                    toast.error("Failed to upload profile picture");
-                                                }
-                                            }}
+                        <div className="flex flex-col items-center p-6 text-center sm:p-8">
+                            <div className="relative">
+                                <div className="grid h-28 w-28 place-items-center overflow-hidden rounded-full border-4 border-background bg-[image:var(--gradient-amber)] text-2xl font-bold text-amber-foreground shadow-md">
+                                    {profile.user.profilePicUrl ? (
+                                        <img
+                                            src={profile.user.profilePicUrl}
+                                            alt={profile.user.full_name}
+                                            className="h-full w-full object-cover"
                                         />
-                                    </label>
+                                    ) : (
+                                        initials
+                                    )}
                                 </div>
+                                <label
+                                    aria-label="Upload profile picture"
+                                    title="Upload profile picture"
+                                    className="absolute bottom-1 right-1 grid h-9 w-9 cursor-pointer place-items-center rounded-full border-2 border-card bg-primary text-primary-foreground shadow-sm transition-transform hover:scale-110"
+                                >
+                                    {uploadPicture.isPending ? (
+                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                    ) : (
+                                        <Camera className="h-4 w-4" />
+                                    )}
+                                    <input
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/jpg,image/webp"
+                                        className="hidden"
+                                        onChange={async (e) => {
+                                            const file = e.target.files?.[0];
+                                            if (!file) return;
+                                            try {
+                                                await uploadPicture.mutateAsync(file);
+                                                toast.success("Profile picture updated");
+                                            } catch {
+                                                toast.error("Failed to upload profile picture");
+                                            }
+                                        }}
+                                    />
+                                </label>
+                            </div>
 
-                                <div className="min-w-0">
-                                    <h1 className="truncate text-xl font-bold sm:text-2xl">
-                                        {profile.user.full_name}
-                                    </h1>
+                            <div className="mt-5 min-w-0 max-w-full">
+                                <h1 className="break-words text-xl font-bold sm:text-2xl">
+                                    {profile.user.full_name}
+                                </h1>
 
-                                    <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-muted-foreground">
-                                        <Mail className="h-4 w-4 shrink-0" />
-                                        {profile.user.email}
-                                    </p>
+                                <p className="mt-2 flex items-center justify-center gap-1.5 break-all text-sm text-muted-foreground">
+                                    <Mail className="h-4 w-4 shrink-0" />
+                                    {profile.user.email}
+                                </p>
 
-                                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                                        <span className="inline-flex rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-semibold">
-                                            {profile.user.role}
+                                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                                    <span className="inline-flex rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-semibold">
+                                        {profile.user.role}
+                                    </span>
+
+                                    <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                                        <Building2 className="h-3.5 w-3.5 shrink-0" />
+                                        <span className="truncate">
+                                            {profile.tenant.name || "Workspace"}
                                         </span>
-
-                                        <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                                            <Building2 className="h-3.5 w-3.5 shrink-0" />
-                                            <span className="truncate">
-                                                {profile.tenant.name || "Workspace"}
-                                            </span>
-                                        </span>
-                                    </div>
+                                    </span>
                                 </div>
                             </div>
                         </div>
                     </section>
 
-                    <section className="rounded-2xl border border-border bg-card p-5  sm:p-6">
+                    <div className="min-w-0 space-y-6">
+                    <div className="flex min-w-0 flex-col items-stretch gap-6 xl:flex-row">
+                    <section className="w-full min-w-0 flex-1 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-center gap-3">
                                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent">
@@ -270,7 +274,7 @@ export default function ProfilePage() {
                                     </h2>
 
                                     <p className="mt-0.5 text-xs text-muted-foreground">
-                                        Your account name and email address
+                                        Your account name and contact details
                                     </p>
                                 </div>
                             </div>
@@ -369,7 +373,7 @@ export default function ProfilePage() {
                     {isClient ? (
                         <div className="hidden" />
                     ) : (
-                        <section className="rounded-2xl border border-border bg-card p-5  sm:p-6">
+                        <section className="w-full min-w-0 flex-1 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
                             <div className="flex items-start justify-between gap-4">
                                 <div className="flex items-center gap-3">
                                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent">
@@ -576,14 +580,16 @@ export default function ProfilePage() {
                         </section>
                     )}
 
-                    <section className="rounded-2xl border border-red-500/30 bg-red-500/5 p-5 sm:p-6">
+                    </div>
+
+                    <section className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 shadow-sm sm:p-6">
                         <div className="flex items-start gap-3">
-                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-red-500/10">
-                                <ShieldAlert className="h-4 w-4 text-red-500" />
+                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-destructive/10">
+                                <ShieldAlert className="h-4 w-4 text-destructive" />
                             </span>
 
                             <div>
-                                <h2 className="font-semibold text-red-600">
+                                <h2 className="font-semibold text-destructive">
                                     Danger zone
                                 </h2>
 
@@ -594,13 +600,14 @@ export default function ProfilePage() {
                                 <button
                                     type="button"
                                     onClick={() => setDeleteModalOpen(true)}
-                                    className="mt-4 rounded-xl border border-red-500/40 px-4 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-500/10"
+                                    className="mt-4 rounded-xl border border-destructive/40 px-4 py-2.5 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                                 >
                                     Delete account
                                 </button>
                             </div>
                         </div>
                     </section>
+                    </div>
                 </div>
             </div>
 

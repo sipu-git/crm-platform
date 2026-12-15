@@ -1,5 +1,5 @@
 export type EnquiryStatus = "PENDING" | "IN_REVIEW" | "APPROVED" | "REJECTED";
-export type EnquirySource = "WEBSITE" | "SOCIAL" | "REFERRAL" | "COLD_CALL" | "EVENT" | "PARTNER";
+export type EnquirySource = "WEBSITE" | "REFERAL" | "SOCIAL_MEDIA" | "EVENT" | "WEBINAR" | "OTHER";
 export type ProjectType = "Web_Application" | "Mobile_Application" | "Desktop_Application" | "SaaS_Platform" | "AI_ML_Application" | "Automation_System" | "IoT_Application"
 
 export interface EnquirySummary {
@@ -8,6 +8,12 @@ export interface EnquirySummary {
   inReview: number;
   approved: number;
   rejected: number;
+  thisMonth: {
+    total: number;
+    approved: number;
+    inReview: number;
+  };
+  bySource: Partial<Record<EnquirySource, number>>;
 }
 
 export interface Enquiry {

@@ -45,7 +45,7 @@ type Props = {
     onOpenChange: (open: boolean) => void;
 };
 
-export function TeamInviteMemberDialog({ open, onOpenChange }: Props) {
+export default function TeamInviteMemberDialog({ open, onOpenChange }: Props) {
     const { invite } = useUserMutations();
     const [form, setForm] = useState<InviteUserInput>(EMPTY_FORM);
     const [errors, setErrors] = useState<Partial<Record<keyof InviteUserInput, string>>>({});

@@ -1,75 +1,54 @@
-import { BarChart } from "@mui/x-charts/BarChart";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { EnquirySummary } from "@/features/enquiries/types/enquiry.types";
-import { STATUS_META, STATUS_ORDER } from "@/features/enquiries/utils/enquiries.constants";
+import { ArrowDownToLine, CheckCircle2, Clock3, Globe2, Megaphone, Handshake, Users, CalendarDays } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import type { EnquirySource, EnquirySummary } from "@/features/enquiries/types/enquiry.types";
+import { formatEnquiryMonth } from "@/features/enquiries/utils/enquiry-month";
 
 interface EnquiriesChartsProps {
   summary: EnquirySummary;
 }
 
-const SUMMARY_VALUE_BY_STATUS = {
-  PENDING: "pending",
-  IN_REVIEW: "inReview",
-  APPROVED: "approved",
-  REJECTED: "rejected",
-} as const;
+const SOURCES: Array<{ key: EnquirySource; label: string; icon: typeof Globe2 }> = [
+  { key: "WEBSITE", label: "Website", icon: Globe2 },
+  { key: "SOCIAL_MEDIA", label: "Social media", icon: Megaphone },
+  { key: "REFERAL", label: "Referral", icon: Users },
+  { key: "EVENT", label: "Event", icon: CalendarDays },
+  { key: "WEBINAR", label: "Webinar", icon: CalendarDays },
+  { key: "OTHER", label: "Other", icon: Handshake },
+];
 
-const STATUS_BAR_COLORS = {
-  PENDING: "#EA8A12",
-  IN_REVIEW: "#4F46E5",
-  APPROVED: "#059669",
-  REJECTED: "#E11D48",
-} as const;
-
-export default function EnquiriesCharts({ summary }: EnquiriesChartsProps) {
-  const chartData = STATUS_ORDER.map((status) => ({
-    status: STATUS_META[status].label,
-    count: summary[SUMMARY_VALUE_BY_STATUS[status]],
-    fill: STATUS_BAR_COLORS[status],
-  }));
-  const statusLabels = chartData.map(({ status }) => status);
-  const maxCount = Math.max(...chartData.map(({ count }) => count), 0);
-  const series = chartData.map((entry, index) => ({
-    id: entry.status,
-    label: entry.status,
-    data: chartData.map((_, rowIndex) => rowIndex === index ? entry.count : null),
-    color: entry.fill,
-    stack: "enquiry-status",
-    barLabel: "value" as const,
-    barLabelPlacement: "outside" as const,
-    valueFormatter: (value: number | null) => value == null ? "" : `${value} enquiries`,
-  }));
-
+function SummaryCard({ label, value, detail, icon: Icon, tone }: {
+  label: string;
+  value: number;
+  detail: string;
+  icon: typeof Globe2;
+  tone: string;
+}) {
   return (
     <Card className="border-border/70">
-      <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2">
-        <div>
-          <CardTitle className="text-sm font-semibold">Enquiries by status</CardTitle>
-          <p className="mt-1 text-xs text-muted-foreground">Current enquiry distribution</p>
+      <CardContent className="flex items-start justify-between gap-3 p-4 md:p-5">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight">{value.toLocaleString()}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
         </div>
-        <div className="shrink-0 text-right">
-          <p className="text-xs text-muted-foreground">Total enquiries</p>
-          <p className="text-xl font-semibold tabular-nums">{summary.total}</p>
-        </div>
-      </CardHeader>
-      <CardContent className="pt-2">
-        <BarChart
-          height={300}
-          layout="horizontal"
-          series={series}
-          yAxis={[{ scaleType: "band", data: statusLabels, width: 100, categoryGapRatio: 0.6 }]}
-          xAxis={[{ min: 0, max: Math.max(1, Math.ceil(maxCount * 1.2)), tickMinStep: 1 }]} 
-          grid={{ vertical: true }}
-          hideLegend
-          margin={{ left: 4, right: 44, top: 16, bottom: 16 }}
-          sx={{
-            "& .MuiChartsAxis-tickLabel": { fill: "var(--muted-foreground)", fontSize: 12 },
-            "& .MuiChartsAxis-line": { stroke: "rgba(148, 163, 184, 0.35)" },
-            "& .MuiChartsGrid-line": { stroke: "var(--border)", strokeDasharray: "3 3" },
-          }}
-          aria-label="Enquiry counts by status"
-        />
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${tone}`}><Icon className="h-5 w-5" /></span>
       </CardContent>
     </Card>
+  );
+}
+
+export default function EnquiriesCharts({ summary }: EnquiriesChartsProps) {
+  const month = new Date(`${formatEnquiryMonth()}-01T00:00:00`).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const sourceRows = SOURCES.filter(({ key }) => (summary.bySource[key] ?? 0) > 0);
+
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <SummaryCard label="Total enquiries" value={summary.total} detail="In System" icon={ArrowDownToLine} tone="bg-primary/10 text-primary" />
+        <SummaryCard label="Enquiries this month" value={summary.thisMonth.total} detail={month} icon={CalendarDays} tone="bg-violet-500/10 text-violet-600" />
+        <SummaryCard label="Approved this month" value={summary.thisMonth.approved} detail={month} icon={CheckCircle2} tone="bg-emerald-500/10 text-emerald-600" />
+        <SummaryCard label="In review this month" value={summary.thisMonth.inReview} detail={month} icon={Clock3} tone="bg-blue-500/10 text-blue-600" />
+      </div>
+    </div>
   );
 }

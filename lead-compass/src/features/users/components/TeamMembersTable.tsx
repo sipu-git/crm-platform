@@ -48,22 +48,8 @@ function resolveProfilePicUrl(rawUrl?: string | null): string | undefined {
     return undefined;
 }
 
-export function TeamMembersTable({
-    items,
-    filteredItems,
-    isInitialLoad,
-    currentUserId,
-    canManage,
-    query,
-    roleFilter,
-    sortField,
-    sortDir,
-    onInvite,
-    onSort,
-    onChangeRole,
-    onRemove,
-    onClearFilters,
-}: Props) {
+export default function TeamMembersTable({items,filteredItems,isInitialLoad,currentUserId,canManage,query,roleFilter,sortField,
+    sortDir,onInvite,onSort,onChangeRole,onRemove,onClearFilters}: Props) {
     return (
         <div className="rounded-md border bg-card  overflow-hidden">
             <div className="max-h-[65vh] overflow-auto">

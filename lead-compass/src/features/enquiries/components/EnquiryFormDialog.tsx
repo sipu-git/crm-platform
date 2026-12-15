@@ -23,11 +23,11 @@ const projectTypes: { value: ProjectType; label: string }[] = [
 
 const sources: { value: EnquirySource; label: string }[] = [
   { value: "WEBSITE", label: "Website" },
-  { value: "REFERRAL", label: "Referral" },
-  { value: "SOCIAL", label: "Social media" },
-  { value: "COLD_CALL", label: "Cold call" },
+  { value: "REFERAL", label: "Referral" },
+  { value: "SOCIAL_MEDIA", label: "Social media" },
   { value: "EVENT", label: "Event" },
-  { value: "PARTNER", label: "Partner" },
+  { value: "WEBINAR", label: "Webinar" },
+  { value: "OTHER", label: "Other" },
 ];
 
 const emptyForm = {

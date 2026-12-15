@@ -11,7 +11,7 @@ type Props = {
     onConfirm: () => void;
 };
 
-export function TeamRemoveMemberDialog({ open, pendingRemove, onOpenChange, onConfirm }: Props) {
+export default function TeamRemoveMemberDialog({ open, pendingRemove, onOpenChange, onConfirm }: Props) {
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
             <AlertDialogContent>
