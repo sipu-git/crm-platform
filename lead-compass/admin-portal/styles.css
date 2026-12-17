@@ -59,7 +59,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.208 0.042 265);
   /* Clearview green */
-  --primary: oklch(0.57 0.145 158);
+  --primary: oklch(33.332% 0.19162 287.549);
   --primary-foreground: oklch(0.984 0.003 247);
   /* Slate 100 */
   --secondary: oklch(0.968 0.007 247);
@@ -68,7 +68,7 @@
   --muted-foreground: oklch(0.554 0.046 257);
   /* Pale green tint */
   --accent: oklch(0.951 0.035 158);
-  --accent-foreground: oklch(0.48 0.13 158);
+  --accent-foreground: oklch(29.471% 0.16198 294.927);
   /* #EF4444 */
   --destructive: oklch(0.637 0.237 25);
   --destructive-foreground: oklch(0.984 0.003 247);
